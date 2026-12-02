@@ -406,11 +406,15 @@ msgid "Dropdown list"
 msgstr ""
 
 #: build/Blocks/custom-data-field/index.js:1
+msgid "Radio buttons"
+msgstr ""
+
+#: build/Blocks/custom-data-field/index.js:1
 msgid "Field key"
 msgstr ""
 
 #: build/Blocks/custom-data-field/index.js:1
-msgid "Enter your own key after custom_. Clear the field to generate a key from the label."
+msgid "Enter your own key. Clear the field to generate a key from the label."
 msgstr ""
 
 #: build/Blocks/custom-data-field/index.js:1

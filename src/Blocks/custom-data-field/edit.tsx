@@ -7,7 +7,6 @@ import {
 	useBlockProps,
 } from '@wordpress/block-editor'
 import {
-	BaseControl,
 	Button,
 	Notice,
 	PanelBody,
@@ -24,9 +23,7 @@ import { FORM_BLOCK } from '../donation-form/insertion'
 import {
 	additionalFields,
 	FIELD_KEY_CONFLICTS_CONTEXT,
-	FIELD_KEY_PREFIX,
 	fieldChoices,
-	fieldKeySuffix,
 	fieldProblem,
 	generateFieldKey,
 	type FieldAttributes,
@@ -39,6 +36,7 @@ export default function Edit({
 	setAttributes,
 }: EditProps<FieldAttributes>) {
 	const { fieldType, fieldKey, label, helpText, required } = attributes
+	const isRadio = fieldType === 'radio'
 	const choices = fieldChoices(attributes.choices)
 	const { formBlocks, isSaving } = useSelect(
 		select => {
@@ -82,20 +80,14 @@ export default function Edit({
 		generatingKey.current = false
 	}
 
-	const changeManualKey = (value: string) => {
-		const suffix = fieldKeySuffix(value)
-		setAttributes({ fieldKey: suffix ? `${FIELD_KEY_PREFIX}${suffix}` : '' })
-	}
-
 	const blockProps = useBlockProps({
 		className: `fame-form__group${required ? ' fame-form__group--required' : ''}`,
 	})
 	const fieldId = `editor-additional-field-${clientId}`
-	const keyControlId = `editor-additional-field-key-${clientId}`
 	const editableLabel = (
 		<RichText
-			tagName="label"
-			htmlFor={fieldId}
+			tagName={isRadio ? 'legend' : 'label'}
+			htmlFor={isRadio ? undefined : fieldId}
 			className="fame-form__label"
 			identifier="label"
 			aria-label={__('Label', 'fame_lahjoitukset')}
@@ -119,6 +111,7 @@ export default function Edit({
 							{ value: 'text', label: __('Text field', 'fame_lahjoitukset') },
 							{ value: 'checkbox', label: __('Checkbox', 'fame_lahjoitukset') },
 							{ value: 'select', label: __('Dropdown list', 'fame_lahjoitukset') },
+							{ value: 'radio', label: __('Radio buttons', 'fame_lahjoitukset') },
 						]}
 						onChange={value =>
 							setAttributes({ fieldType: value as FieldAttributes['fieldType'] })
@@ -141,7 +134,7 @@ export default function Edit({
 						onChange={value => setAttributes({ required: value })}
 					/>
 				</PanelBody>
-				{fieldType === 'select' && (
+				{(fieldType === 'select' || isRadio) && (
 					<PanelBody title={__('Choices', 'fame_lahjoitukset')}>
 						{choices.map((choice, index) => (
 							<div key={index}>
@@ -200,66 +193,84 @@ export default function Edit({
 				)}
 			</InspectorControls>
 			<InspectorAdvancedControls>
-				<BaseControl
-					id={keyControlId}
+				<TextControl
 					label={__('Field key', 'fame_lahjoitukset')}
 					help={__(
-						'Enter your own key after custom_. Clear the field to generate a key from the label.',
+						'Enter your own key. Clear the field to generate a key from the label.',
 						'fame_lahjoitukset'
 					)}
-				>
-					<div className="fame-form__field-key" dir="ltr">
-						<span aria-hidden="true">{FIELD_KEY_PREFIX}</span>
-						<input
-							id={keyControlId}
-							aria-describedby={`${keyControlId}__help`}
-							type="text"
-							value={fieldKeySuffix(fieldKey)}
-							spellCheck={false}
-							autoCapitalize="none"
-							onChange={event => changeManualKey(event.currentTarget.value)}
-							onBlur={event => {
-								if (!fieldKeySuffix(event.currentTarget.value)) {
-									setAttributes({
-										fieldKey: generateFieldKey(label, fields, clientId),
-									})
-								}
-							}}
-						/>
-					</div>
-				</BaseControl>
+					value={fieldKey}
+					dir="ltr"
+					spellCheck={false}
+					autoCapitalize="none"
+					onChange={value => setAttributes({ fieldKey: value.trim() })}
+					onBlur={event => {
+						if (!event.currentTarget.value.trim()) {
+							setAttributes({ fieldKey: generateFieldKey(label, fields, clientId) })
+						}
+					}}
+				/>
 			</InspectorAdvancedControls>
 			<div {...blockProps}>
-				{fieldType === 'checkbox' ? (
-					<div className="fame-form__custom-checkbox">
-						<input id={fieldId} type="checkbox" disabled />
+				{isRadio && (
+					<fieldset className="fame-form__custom-radio">
 						{editableLabel}
-					</div>
-				) : (
-					<>
-						{editableLabel}
-						{fieldType === 'select' ? (
-							<select id={fieldId} className="fame-form__input" value="" disabled>
-								<option value="">
-									{__('Select an option', 'fame_lahjoitukset')}
-								</option>
-								{choices.map(
-									(choice, index) =>
-										choice.label.trim() && (
-											<option
-												key={index}
-												value={choice.value.trim() || choice.label.trim()}
-											>
-												{choice.label}
-											</option>
-										)
-								)}
-							</select>
-						) : (
-							<input id={fieldId} className="fame-form__input" type="text" disabled />
-						)}
-					</>
+						<div className="fame-form__custom-radio-options">
+							{choices.map((choice, index) => {
+								if (!choice.label.trim()) return null
+								const choiceId = `${fieldId}-${index + 1}`
+								return (
+									<label
+										className="fame-form__custom-radio-option"
+										htmlFor={choiceId}
+										key={choiceId}
+									>
+										<input id={choiceId} type="radio" disabled />
+										{choice.label}
+									</label>
+								)
+							})}
+						</div>
+					</fieldset>
 				)}
+				{!isRadio &&
+					(fieldType === 'checkbox' ? (
+						<div className="fame-form__custom-checkbox">
+							<input id={fieldId} type="checkbox" disabled />
+							{editableLabel}
+						</div>
+					) : (
+						<>
+							{editableLabel}
+							{fieldType === 'select' ? (
+								<select id={fieldId} className="fame-form__input" value="" disabled>
+									<option value="">
+										{__('Select an option', 'fame_lahjoitukset')}
+									</option>
+									{choices.map(
+										(choice, index) =>
+											choice.label.trim() && (
+												<option
+													key={index}
+													value={
+														choice.value.trim() || choice.label.trim()
+													}
+												>
+													{choice.label}
+												</option>
+											)
+									)}
+								</select>
+							) : (
+								<input
+									id={fieldId}
+									className="fame-form__input"
+									type="text"
+									disabled
+								/>
+							)}
+						</>
+					))}
 				{helpText && <small className="fame-form__help">{helpText}</small>}
 			</div>
 		</>

@@ -984,12 +984,16 @@ msgid "Dropdown list"
 msgstr "Valintalista"
 
 #: build/Blocks/custom-data-field/index.js:1
+msgid "Radio buttons"
+msgstr "Radiopainikkeet"
+
+#: build/Blocks/custom-data-field/index.js:1
 msgid "Field key"
 msgstr "Kentän avain"
 
 #: build/Blocks/custom-data-field/index.js:1
-msgid "Enter your own key after custom_. Clear the field to generate a key from the label."
-msgstr "Voit määrittää avaimen loppuosan itse. Tyhjennä kenttä, niin avain luodaan otsikosta."
+msgid "Enter your own key. Clear the field to generate a key from the label."
+msgstr "Voit määrittää avaimen itse. Tyhjennä kenttä, niin avain luodaan otsikosta."
 
 #: build/Blocks/custom-data-field/index.js:1
 msgid "Required field"

@@ -5,7 +5,7 @@ import { useRegistry } from '@wordpress/data'
 import {
 	additionalFields,
 	FIELD_KEY_CONFLICTS_CONTEXT,
-	prefixedFieldKey,
+	normalizeFieldKey,
 	uniqueFieldKey,
 } from './fields'
 
@@ -17,7 +17,7 @@ function findConflicts(
 	const fields = additionalFields(blocks)
 	const fieldsByKey = new Map<string, string[]>()
 	for (const { clientId, attributes } of fields) {
-		const key = prefixedFieldKey(attributes.fieldKey)
+		const key = normalizeFieldKey(attributes.fieldKey)
 		if (!key) continue
 		const group = fieldsByKey.get(key)
 		if (group) group.push(clientId)
@@ -75,7 +75,7 @@ export function useFieldKeyConflicts(formId: string, blocks: Block[], editorBloc
 		}
 		if (editor.getBlocks(formId) !== blocks || !wasBlockJustInserted) return
 
-		const usedKeys = new Set(fields.map(field => prefixedFieldKey(field.attributes.fieldKey)))
+		const usedKeys = new Set(fields.map(field => normalizeFieldKey(field.attributes.fieldKey)))
 		const updates: Record<string, { fieldKey: string }> = {}
 		for (const { clientId, key } of copyCandidates) {
 			// Insertion can be a single field or a group containing fields. A move

@@ -25,10 +25,8 @@ final class FormContent
         if (!is_string($value)) {
             return '';
         }
-        $suffix = preg_replace('/^(?:custom_)+/', '', trim($value));
-        return is_string($suffix) && preg_match('/^[a-z0-9][a-z0-9_-]*$/D', $suffix) === 1
-            ? 'custom_' . $suffix
-            : '';
+        $key = trim($value);
+        return preg_match('/^[a-z0-9][a-z0-9_-]*$/D', $key) === 1 ? $key : '';
     }
 
     /** An ordinary extra button must not submit the donation by default. */

@@ -985,12 +985,16 @@ msgid "Dropdown list"
 msgstr "Rullgardinslista"
 
 #: build/Blocks/custom-data-field/index.js:1
+msgid "Radio buttons"
+msgstr "Radioknappar"
+
+#: build/Blocks/custom-data-field/index.js:1
 msgid "Field key"
 msgstr "Fältnyckel"
 
 #: build/Blocks/custom-data-field/index.js:1
-msgid "Enter your own key after custom_. Clear the field to generate a key from the label."
-msgstr "Ange en egen nyckel efter custom_. Töm fältet för att skapa en nyckel utifrån etiketten."
+msgid "Enter your own key. Clear the field to generate a key from the label."
+msgstr "Ange en egen nyckel. Töm fältet för att skapa en nyckel utifrån etiketten."
 
 #: build/Blocks/custom-data-field/index.js:1
 msgid "Required field"

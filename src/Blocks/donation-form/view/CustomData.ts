@@ -9,9 +9,11 @@ type Field = {
 }
 
 export default class CustomDataFields {
+	readonly #form: HTMLFormElement
 	readonly #fields: Field[] = []
 
 	constructor(form: HTMLFormElement) {
+		this.#form = form
 		for (const group of form.querySelectorAll<HTMLElement>('[data-custom-data-field]')) {
 			const key = group.dataset.customDataField
 			const control = group.querySelector<HTMLInputElement | HTMLSelectElement>(
@@ -25,12 +27,14 @@ export default class CustomDataFields {
 	collect(data: Record<string, FormDataEntryValue>): CustomData | undefined {
 		const values = new Map<string, string | boolean>()
 		for (const { key, control } of this.#fields) {
+			const submittedValue = data[control.name]
 			delete data[control.name]
-			if (control.matches(':disabled')) continue
 			if (control instanceof HTMLInputElement && control.type === 'checkbox') {
-				if (control.checked) values.set(key, true)
-			} else {
-				const value = control.value.trim()
+				if (control.form === this.#form && !control.matches(':disabled')) {
+					values.set(key, control.checked)
+				}
+			} else if (typeof submittedValue === 'string') {
+				const value = submittedValue.trim()
 				if (value !== '') values.set(key, value)
 			}
 		}

@@ -12,7 +12,7 @@
 	"attributes": {
 		"fieldType": {
 			"type": "string",
-			"enum": ["text", "checkbox", "select"],
+			"enum": ["text", "checkbox", "select", "radio"],
 			"default": "text"
 		},
 		"fieldKey": { "type": "string", "default": "" },
