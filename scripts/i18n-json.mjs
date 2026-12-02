@@ -55,7 +55,8 @@ try {
 		)
 		const missingSources = sourceFiles.filter(
 			filename =>
-				filename.startsWith('fame_lahjoitukset-') && !generatedCatalogs.has(basename(filename, '.po'))
+				filename.startsWith('fame_lahjoitukset-') &&
+				!generatedCatalogs.has(basename(filename, '.po'))
 		)
 		if (missingSources.length > 0) {
 			throw new Error(
@@ -67,7 +68,11 @@ try {
 		}
 		// Prune old catalogs only after all new catalogs were copied successfully.
 		for (const file of readdirSync(languages, { withFileTypes: true })) {
-			if (file.isFile() && lahjoitinJsonName.test(file.name) && !generatedFiles.has(file.name)) {
+			if (
+				file.isFile() &&
+				lahjoitinJsonName.test(file.name) &&
+				!generatedFiles.has(file.name)
+			) {
 				rmSync(join(languages, file.name), { force: true })
 			}
 		}
