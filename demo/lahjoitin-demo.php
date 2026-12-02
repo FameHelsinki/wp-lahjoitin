@@ -82,7 +82,7 @@ add_action('rest_api_init', static function (): void {
 
             $custom_data = $data['custom_data'] ?? null;
             if (is_array($custom_data) && $custom_data) {
-                $json = wp_json_encode($custom_data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                $json = wp_json_encode((object) $custom_data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                 if (is_string($json) && strlen($json) <= 4096) {
                     $token = wp_generate_uuid4();
                     if (set_transient('lahjoitin_demo_data_' . $token, $json, 10 * MINUTE_IN_SECONDS)) {
@@ -110,6 +110,20 @@ add_filter('render_block_famehelsinki/donation-form', static function (string $h
     );
 
     return $notice . $html;
+});
+
+/**
+ * Give the demo receipt a little more room for the JSON values.
+ */
+add_action('wp_enqueue_scripts', static function (): void {
+    $thank_you_page = (int) get_option('lahjoitin_demo_thanks_page');
+    if ($thank_you_page <= 0 || !is_page($thank_you_page)) {
+        return;
+    }
+
+    wp_register_style('lahjoitin-demo-receipt', false, [], null);
+    wp_enqueue_style('lahjoitin-demo-receipt');
+    wp_add_inline_style('lahjoitin-demo-receipt', 'main { --wp--style--global--content-size: 685px; }');
 });
 
 /**
@@ -152,20 +166,32 @@ add_filter('the_content', static function (string $content): string {
             $value = number_format_i18n((int) $value / 100, 2) . ' €';
         }
 
-        $rows .= sprintf('<tr><th scope="row">%s</th><td>%s</td></tr>', esc_html($label), esc_html($value));
+        $rows .= sprintf(
+            '<tr><th scope="row" style="text-align:right">%s</th><td>%s</td></tr>',
+            esc_html($label),
+            esc_html($value)
+        );
     }
 
     $token = isset($_GET['custom_data_token']) && is_string($_GET['custom_data_token'])
         ? wp_unslash($_GET['custom_data_token'])
         : '';
     if (wp_is_uuid($token, 4)) {
-        $custom_data = get_transient('lahjoitin_demo_data_' . $token);
-        if (is_string($custom_data)) {
-            $rows .= sprintf('<tr><th scope="row">Custom data</th><td><code>%s</code></td></tr>', esc_html($custom_data));
+        $json = get_transient('lahjoitin_demo_data_' . $token);
+        if (is_string($json)) {
+            $formatted = wp_json_encode(
+                json_decode($json),
+                JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+            );
+            $rows .= '<tr><th scope="row" style="text-align:right;vertical-align:top">Custom data</th><td>'
+                . '<pre style="margin:0;font-size:0.875em;white-space:pre-wrap;overflow-wrap:anywhere"><code>'
+                . htmlspecialchars(is_string($formatted) ? $formatted : $json, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                . '</code></pre></td></tr>';
         }
     }
 
-    return $content . '<figure class="wp-block-table"><table><tbody>' . $rows . '</tbody></table></figure>';
+    return $content . '<figure class="wp-block-table"><table style="width:auto;overflow-wrap:anywhere"><tbody>'
+        . $rows . '</tbody></table></figure>';
 });
 
 /**
