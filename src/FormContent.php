@@ -20,6 +20,15 @@ final class FormContent
         return (new \WP_HTML_Tag_Processor($html))->next_tag(['tag_name' => 'FORM']);
     }
 
+    public static function additionalFieldKey(mixed $value): string
+    {
+        if (!is_string($value)) {
+            return '';
+        }
+        $key = trim($value);
+        return preg_match('/^[a-z0-9][a-z0-9_-]*$/D', $key) === 1 ? $key : '';
+    }
+
     /** An ordinary extra button must not submit the donation by default. */
     public static function prepareHtml(string $html): string
     {

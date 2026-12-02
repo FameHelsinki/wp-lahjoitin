@@ -32,3 +32,26 @@ window.addEventListener('fame-lahjoitukset-submit', (event) => {
 	event.detail.data.campaign = params.get('utm_campaign');
 })
 ```
+
+#### Adding metadata
+
+The form collects answers from Additional field blocks in `event.detail.data.custom_data`.
+Each block uses its field key as-is inside `custom_data`, for example `newsletter`.
+Enabled checkboxes send `true` when checked and `false` when unchecked. A required checkbox
+must be checked to submit the form. Unanswered optional text, dropdown, and radio fields
+are omitted. A radio group sends the stored value of the selected option. The form omits
+`custom_data` when there are no additional values to send.
+
+Merge your metadata into the existing object to preserve answers from the form.
+
+```js
+window.addEventListener('fame-lahjoitukset-submit', event => {
+	const { data } = event.detail
+	data.custom_data = { ...data.custom_data, source: 'website' }
+})
+```
+
+To style a radio group in the theme, target its `data-custom-data-field` attribute. The
+`.fame-form__custom-radio-options` container controls the layout, and
+`.fame-form__custom-radio-option` wraps each input and label. Use `input:checked + label`
+and `input:focus-visible + label` to style selected and keyboard-focused options.

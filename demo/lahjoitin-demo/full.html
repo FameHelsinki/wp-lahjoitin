@@ -5,40 +5,48 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Campaign selection, both donation types with free amounts, charge day, full contact details, a choice of payment providers and custom styling in a two-column layout.</p>
+<p>Campaign selection, both donation types with free amounts, charge day, full contact details, optional additional fields and a choice of payment providers in a styled three-column layout.</p>
 <!-- /wp:paragraph -->
 </div></div>
 <!-- /wp:cover -->
 
 <!-- wp:group {"align":"wide","layout":{"type":"default"}} -->
-<div class="wp-block-group alignwide"><!-- wp:famehelsinki/donation-form {"colsDesktop":2,"primaryColor":"#9f1d35","thirdColor":"#9f1d35","sectionLabelColor":"#9f1d35","borderRadius":"4px","borderWidth":"2px","textFieldBorderRadius":"4px"} -->
-<!-- wp:columns -->
-<div class="wp-block-columns"><!-- wp:column -->
-<div class="wp-block-column"><!-- wp:group -->
-<div class="wp-block-group"><!-- wp:famehelsinki/donation-type {"value":"single","types":[{"value":"single","label":"One-time"},{"value":"recurring","label":"Monthly"}]} /-->
+<div class="wp-block-group alignwide"><!-- wp:famehelsinki/donation-form {"layoutVersion":3,"colsDesktop":3,"primaryColor":"#9f1d35","thirdColor":"#9f1d35","sectionLabelColor":"#9f1d35","borderRadius":"4px","borderWidth":"2px","textFieldBorderRadius":"4px","fontSize":"medium"} -->
+<!-- wp:columns {"templateLock":"insert","lock":{"remove":false}} -->
+<div class="wp-block-columns"><!-- wp:column {"templateLock":false,"lock":{"remove":false},"borderColor":"accent-6","style":{"border":{"radius":"12px","style":"solid","width":"1px"},"spacing":{"padding":{"top":"var:preset|spacing|40","right":"var:preset|spacing|40","bottom":"var:preset|spacing|40","left":"var:preset|spacing|40"}}}} -->
+<div class="wp-block-column has-border-color has-accent-6-border-color" style="border-style:solid;border-width:1px;border-radius:12px;padding-top:var(--wp--preset--spacing--40);padding-right:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--40);padding-left:var(--wp--preset--spacing--40)"><!-- wp:famehelsinki/donation-type {"value":"single","legendAlign":"center","types":[{"value":"single","label":"One-time"},{"value":"recurring","label":"Monthly"}]} /-->
 
 <!-- wp:famehelsinki/donation-campaigns {"label":"Support a campaign","campaigns":["Where needed most","Emergency relief","Education programme"]} /-->
 
-<!-- wp:famehelsinki/donation-amounts {"settings":[{"type":"single","default":true,"defaultAmount":50,"minAmount":10,"maxAmount":10000,"helpText":"Between 10 € and 10 000 €","unit":"€","amounts":[{"value":20},{"value":50},{"value":100},{"value":200},{"value":500},{"value":1000}]},{"type":"recurring","default":false,"defaultAmount":20,"minAmount":5,"maxAmount":1000,"helpText":"Between 5 € and 1 000 € per month","unit":"€","amounts":[{"value":10},{"value":20},{"value":30}]}],"other":true,"otherLabel":"Other amount"} /-->
+<!-- wp:famehelsinki/donation-amounts {"legendAlign":"center","settings":[{"type":"single","default":true,"defaultAmount":50,"minAmount":10,"maxAmount":10000,"helpText":"Between 10 € and 10 000 €","unit":"€","amounts":[{"value":20},{"value":50},{"value":100},{"value":200},{"value":500},{"value":1000}]},{"type":"recurring","default":false,"defaultAmount":20,"minAmount":5,"maxAmount":1000,"helpText":"Between 5 € and 1 000 € per month","unit":"€","amounts":[{"value":10},{"value":20},{"value":30}]}],"other":true,"otherLabel":"Other amount"} /-->
 
 <!-- wp:famehelsinki/recurring-due-date {"days":[5,15,25]} /--></div>
-<!-- /wp:group --></div>
 <!-- /wp:column -->
 
-<!-- wp:column -->
-<div class="wp-block-column"><!-- wp:group -->
-<div class="wp-block-group"><!-- wp:famehelsinki/contact-form {"contact":true,"legend":"Contact details","email_help":"Your receipt is sent to this address.","city_postal_code_help":"Address fields are optional."} /--></div>
-<!-- /wp:group -->
+<!-- wp:column {"templateLock":false,"lock":{"remove":false},"borderColor":"accent-6","style":{"border":{"radius":"12px","style":"solid","width":"1px"},"spacing":{"padding":{"top":"var:preset|spacing|40","right":"var:preset|spacing|40","bottom":"var:preset|spacing|40","left":"var:preset|spacing|40"}}}} -->
+<div class="wp-block-column has-border-color has-accent-6-border-color" style="border-style:solid;border-width:1px;border-radius:12px;padding-top:var(--wp--preset--spacing--40);padding-right:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--40);padding-left:var(--wp--preset--spacing--40)"><!-- wp:famehelsinki/contact-form {"contact":true,"legend":"Contact details","legendAlign":"center","email_help":"Your receipt is sent to this address.","city_postal_code_help":"Address fields are optional."} /-->
 
-<!-- wp:group -->
-<div class="wp-block-group"><!-- wp:famehelsinki/donation-providers {"legend":"Payment method","providers":[{"value":"checkout","label":"Paytrail","types":["single","recurring"],"type":"single"},{"value":"mobilepay","label":"MobilePay","types":["single"],"type":"single"},{"value":"checkout","label":"Paytrail","types":["single","recurring"],"type":"recurring"}]} -->
-<!-- wp:paragraph {"placeholder":"Add privacy policy and terms text here…","className":"fame-form__terms"} -->
-<p class="fame-form__terms">By donating you accept the <a href="#">terms of service</a> and <a href="#">privacy policy</a>.</p>
+<!-- wp:famehelsinki/custom-data-field {"fieldType":"checkbox","fieldKey":"newsletter","label":"I’d like to subscribe to the newsletter."} /--></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"templateLock":false,"lock":{"remove":false},"borderColor":"accent-6","style":{"border":{"radius":"12px","style":"solid","width":"1px"},"spacing":{"padding":{"top":"var:preset|spacing|40","right":"var:preset|spacing|40","bottom":"var:preset|spacing|40","left":"var:preset|spacing|40"}}}} -->
+<div class="wp-block-column has-border-color has-accent-6-border-color" style="border-style:solid;border-width:1px;border-radius:12px;padding-top:var(--wp--preset--spacing--40);padding-right:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--40);padding-left:var(--wp--preset--spacing--40)"><!-- wp:heading {"textAlign":"center"} -->
+<h2 class="wp-block-heading has-text-align-center">A little about you (optional)</h2>
+<!-- /wp:heading -->
+
+<!-- wp:famehelsinki/custom-data-field {"fieldType":"select","fieldKey":"priority","label":"Which area of our work matters most to you?","choices":[{"label":"Restoring wildflower meadows","value":"wildflower_meadows"},{"label":"Protecting wetlands","value":"wetlands"},{"label":"Helping people learn about nature","value":"nature_education"}]} /-->
+
+<!-- wp:famehelsinki/custom-data-field {"fieldType":"radio","fieldKey":"first_donation","label":"Is this your first donation to us?","choices":[{"label":"Yes","value":"yes"},{"label":"No","value":"no"},{"label":"I’m not sure","value":"not_sure"}]} /-->
+
+<!-- wp:famehelsinki/custom-data-field {"fieldType":"text","fieldKey":"donation_motivation","label":"What inspired you to donate today?"} /-->
+
+<!-- wp:famehelsinki/donation-providers {"legend":"Payment method","legendAlign":"center","providers":[{"value":"checkout","label":"Paytrail","types":["single","recurring"],"type":"single"},{"value":"mobilepay","label":"MobilePay","types":["single"],"type":"single"},{"value":"checkout","label":"Paytrail","types":["single","recurring"],"type":"recurring"}]} /-->
+
+<!-- wp:paragraph {"placeholder":"Add privacy policy and terms text here…","className":"fame-form__terms","fontSize":"small"} -->
+<p class="has-small-font-size fame-form__terms">By donating you accept the <a href="#">terms of service</a> and <a href="#">privacy policy</a>.</p>
 <!-- /wp:paragraph -->
-<!-- /wp:famehelsinki/donation-providers -->
 
 <!-- wp:famehelsinki/form-controls {"submitLabelSingle":"Donate","submitLabelRecurring":"Become a monthly donor"} /--></div>
-<!-- /wp:group --></div>
 <!-- /wp:column --></div>
 <!-- /wp:columns -->
 <!-- /wp:famehelsinki/donation-form --></div>

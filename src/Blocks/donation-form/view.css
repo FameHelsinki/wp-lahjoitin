@@ -57,6 +57,54 @@
 	color: var(--fame-clr-danger);
 }
 
+.fame-form__custom-radio {
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.fame-form__custom-radio > legend {
+	padding: 0;
+	margin-block-end: 0.25rem;
+}
+
+.fame-form__custom-radio-options {
+	display: grid;
+	gap: 0.25rem;
+}
+
+.fame-form__custom-checkbox,
+.fame-form__custom-radio-option {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5em;
+}
+
+.fame-form__custom-radio-option {
+	box-sizing: border-box;
+	min-block-size: 44px;
+	padding-block: 0.5rem;
+	overflow-wrap: anywhere;
+}
+
+.fame-form__custom-radio-option:has(> input:enabled) {
+	cursor: pointer;
+}
+
+.fame-form__custom-checkbox > input[type="checkbox"],
+.fame-form__custom-radio-option > input[type="radio"] {
+	--fame-choice-size: 1.25rem;
+
+	flex: none;
+	font: inherit;
+	inline-size: var(--fame-choice-size);
+	block-size: var(--fame-choice-size);
+	margin: 0.2em 0 0;
+	margin-block-start: max(0px, calc((1lh - var(--fame-choice-size)) / 2));
+	accent-color: var(--primary-color, currentColor);
+}
+
 .fame-form__help {
 	display: block;
 	margin-top: 0.25rem;
@@ -154,10 +202,6 @@
 
 /* MODERN STYLE */
 
-.wp-block-famehelsinki-donation-form:not(.fame-form--editable-layout) .wp-block-group {
-	max-width: 600px !important;
-}
-
 .wp-block-famehelsinki-donation-form.fame-form--width-limited {
 	width: 100%;
 	max-width: min(100%, var(--fame-form-max-width));
@@ -208,7 +252,11 @@
 	margin-inline: 1px;
 }
 
-.wp-block-famehelsinki-donation-form .fame-form__legend {
+.wp-block-famehelsinki-donation-form
+:is(
+	.fame-form__legend,
+	.wp-block-heading:where(:has(+ .wp-block-famehelsinki-custom-data-field))
+) {
 	padding: 0 0 3px 0;
 	margin: 0 0 0.5em 0;
 	line-height: 1.3;
@@ -333,6 +381,8 @@ input {
 .wp-block-famehelsinki-donation-form
 .fame-form__input:focus-visible,
 .wp-block-famehelsinki-donation-form
+.fame-form__custom-radio-option > input:focus-visible,
+.wp-block-famehelsinki-donation-form
 .donation-amounts
 .fame-form__label:has(.fame-form__check-input:focus-visible),
 .wp-block-famehelsinki-donation-form
@@ -353,6 +403,8 @@ input {
 
 	.wp-block-famehelsinki-donation-form
 	.fame-form__input:focus-visible,
+	.wp-block-famehelsinki-donation-form
+	.fame-form__custom-radio-option > input:focus-visible,
 	.wp-block-famehelsinki-donation-form
 	.donation-amounts
 	.fame-form__label:has(.fame-form__check-input:focus-visible),
@@ -530,10 +582,11 @@ input {
 }
 
 /* Editable layouts opt in to position-based spacing. Published legacy markup
- * keeps its original fieldset spacing and group width until it is migrated.
+ * keeps its original fieldset spacing until it is migrated.
  */
 .wp-block-famehelsinki-donation-form.fame-form--editable-layout .fame-form__fieldset {
 	margin-block-start: 0 !important;
+	margin-inline: 0;
 }
 
 .wp-block-famehelsinki-donation-form.fame-form--editable-layout .wp-block-column > * + *,
@@ -553,8 +606,18 @@ input {
 	margin-block-start: var(--fame-field-gap, 0.25rem) !important;
 }
 
+/* A section title already supplies the margin above its first field. */
+.wp-block-famehelsinki-donation-form
+:is(p.fame-form__legend, .wp-block-heading) + .wp-block-famehelsinki-custom-data-field {
+	margin-block-start: 0 !important;
+}
+
 /* Leave the theme's legend weight untouched unless explicitly overridden. */
-.wp-block-famehelsinki-donation-form[style*="--section-label-font-weight"] .fame-form__legend {
+.wp-block-famehelsinki-donation-form[style*="--section-label-font-weight"]
+:is(
+	.fame-form__legend,
+	.wp-block-heading:where(:has(+ .wp-block-famehelsinki-custom-data-field))
+) {
 	font-weight: var(--section-label-font-weight);
 }
 

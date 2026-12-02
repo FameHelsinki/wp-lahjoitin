@@ -1,6 +1,6 @@
 # Editable donation layouts
 
-Existing published forms keep their legacy spacing and 600px group width limit until opened and saved in the editor. The editor migrates older block trees once, retaining content and styled groups. Already migrated content is not rewritten on reopening, and newer layout versions are not downgraded. In new and migrated forms, section widths follow the columns and theme.
+Published forms follow the widths set by their columns and theme. Existing forms keep their legacy fieldset spacing until opened and saved in the editor. The editor migrates older block trees once, retaining content and styled groups. Already migrated content is not rewritten on reopening, and newer layout versions are not downgraded.
 
 The form supports one to three columns. Increasing the count adds empty columns; decreasing it appends overflow to the last remaining column. Column changes support Undo and Redo. User-defined block locks are retained. Columns accept normal WordPress blocks and extension blocks; an allowed-block list is not stored per column. A runtime insertion rule rejects nested donation forms and built-in blocks that generate another form (search, login, comments form and form). PHP also rejects native forms rendered by custom HTML, shortcodes or third-party blocks.
 

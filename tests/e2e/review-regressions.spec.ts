@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import type { Page } from '@playwright/test'
 import { test, expect } from '@wordpress/e2e-test-utils-playwright'
 
 function find(blocks: any[], name: string): any {
@@ -14,35 +15,44 @@ async function setOrganization(requestUtils: any, slug = 'e2e-ok') {
 	await requestUtils.rest({ path: '/wp/v2/settings', method: 'POST', data: { slug } })
 }
 
+async function setSinglePaymentProvider(page: Page, clientId: string) {
+	await page.evaluate(providerId => {
+		const { wp } = window as any
+		wp.data.dispatch('core/block-editor').updateBlockAttributes(providerId, {
+			providers: [
+				{ value: 'checkout', label: 'Paytrail', type: 'single', types: ['single'] },
+			],
+		})
+	}, clientId)
+}
+
 for (const count of [1, 3]) {
-	test(`legacy ${count}-column form keeps spacing and uses the column width after migration`, async ({
+	test(`legacy ${count}-column form keeps spacing and uses the column width before and after migration`, async ({
 		admin,
 		editor,
 		page,
 		requestUtils,
 	}) => {
 		await setOrganization(requestUtils)
-		await admin.createNewPost({ title: 'Legacy geometry' })
 		const original = readFileSync(
 			resolve('tests/e2e/fixtures/legacy-donation-form.html'),
 			'utf8'
 		)
-		const content = await page.evaluate(
-			({ original: oldMarkup, count: columnCount }) => {
+		let content = original
+		if (count === 3) {
+			await admin.createNewPost({ title: 'Legacy geometry' })
+			content = await page.evaluate(oldMarkup => {
 				const wp = (window as any).wp
 				const blocks = wp.blocks.parse(oldMarkup)
 				const form = blocks[0]
-				if (columnCount === 3) {
-					form.attributes.colsDesktop = columnCount
-					const top = form.innerBlocks[0]
-					top.innerBlocks = top.innerBlocks[0].innerBlocks.map((group: any) =>
-						wp.blocks.createBlock('core/column', {}, [group])
-					)
-				}
+				form.attributes.colsDesktop = 3
+				const top = form.innerBlocks[0]
+				top.innerBlocks = top.innerBlocks[0].innerBlocks.map((group: any) =>
+					wp.blocks.createBlock('core/column', {}, [group])
+				)
 				return wp.blocks.serialize(blocks)
-			},
-			{ original, count }
-		)
+			}, original)
+		}
 		const post = await requestUtils.rest({
 			path: '/wp/v2/posts',
 			method: 'POST',
@@ -54,7 +64,7 @@ for (const count of [1, 3]) {
 		})
 		await page.setViewportSize({ width: 1920, height: 1080 })
 		const openWidePage = async () => {
-			await page.goto(`/?p=${post.id}`)
+			await page.goto(`/?p=${post.id}`, { waitUntil: 'domcontentloaded' })
 			await page.addStyleTag({
 				content: ':root { --wp--style--global--content-size: 980px; }',
 			})
@@ -67,10 +77,19 @@ for (const count of [1, 3]) {
 				columnWidth: element.closest('.wp-block-column')!.getBoundingClientRect().width,
 				gap: parseFloat(getComputedStyle(element).marginBlockStart),
 			}))
-		const before = await measure()
-		expect(before.width).toBeLessThanOrEqual(600)
-		if (count === 1) expect(before.columnWidth).toBeGreaterThan(600)
-		expect(before.gap).toBeGreaterThan(10)
+		const expectGeometry = (tolerance: number) =>
+			expect
+				.poll(async () => {
+					const { width, columnWidth, gap } = await measure()
+					return {
+						fillsColumn: Math.abs(width - columnWidth) <= tolerance,
+						exceedsOldWidthLimit: count !== 1 || width > 600,
+						retainsSpacing: gap > 10,
+					}
+				})
+				.toEqual({ fillsColumn: true, exceedsOldWidthLimit: true, retainsSpacing: true })
+		// The legacy layout leaves a 4px inset. Allow one extra pixel for rounding.
+		await expectGeometry(5)
 		await expect(page.locator('.fame-form--editable-layout')).toHaveCount(0)
 		await admin.editPost(post.id)
 		await expect(
@@ -80,10 +99,7 @@ for (const count of [1, 3]) {
 			await (window as any).wp.data.dispatch('core/editor').savePost()
 		})
 		await openWidePage()
-		const after = await measure()
-		expect(Math.abs(after.width - after.columnWidth)).toBeLessThanOrEqual(4)
-		if (count === 1) expect(after.width).toBeGreaterThan(600)
-		expect(after.gap).toBeGreaterThan(10)
+		await expectGeometry(1)
 		await expect(page.locator('.fame-form--editable-layout')).toHaveCount(1)
 	})
 }
@@ -105,55 +121,49 @@ test('sets theme and custom widths from the donation form toolbar', async ({
 	const menu = page.locator('.fame-form-width-control')
 	await expect(menu.getByRole('radio', { name: 'Theme default' })).toBeChecked()
 
-	const publicPage = await page.context().newPage()
-	try {
-		await publicPage.setViewportSize({ width: 1920, height: 1080 })
-		const publishCurrentLayout = async () => {
-			const post = await requestUtils.rest({
-				path: '/wp/v2/posts',
-				method: 'POST',
-				data: {
-					title: 'Form width',
-					status: 'publish',
-					content: await editor.getEditedPostContent(),
-				},
-			})
-			await publicPage.goto(`/?p=${post.id}`)
-			return publicPage.locator('.wp-block-famehelsinki-donation-form')
-		}
-		await menu.getByRole('radio', { name: 'Content width' }).check()
-		await expect(await publishCurrentLayout()).toHaveCSS('width', '645px')
+	await menu.getByRole('radio', { name: 'Content width' }).check()
+	const contentMarkup = await editor.getEditedPostContent()
 
-		await menu.getByRole('radio', { name: /Wide width/ }).check()
-		const wideForm = await publishCurrentLayout()
-		await expect(wideForm).toHaveClass(/\balignwide\b/)
-		await expect(wideForm).toHaveCSS('width', '1340px')
+	await menu.getByRole('radio', { name: /Wide width/ }).check()
+	const wideMarkup = await editor.getEditedPostContent()
 
-		await menu.getByRole('radio', { name: 'Full width' }).check()
-		const fullForm = await publishCurrentLayout()
-		await expect(fullForm).toHaveClass(/\balignfull\b/)
-		const fullWidth = await fullForm.evaluate(element => element.getBoundingClientRect().width)
-		expect(fullWidth).toBeGreaterThan(1340)
+	await menu.getByRole('radio', { name: 'Full width' }).check()
+	const fullMarkup = await editor.getEditedPostContent()
 
-		await menu.getByRole('radio', { name: 'Custom width' }).check()
-		const customWidth = menu.getByRole('spinbutton', { name: 'Maximum width (px)' })
-		await customWidth.fill('480')
-		await expect(block).toHaveCSS('width', '480px')
-		await menu.getByRole('radio', { name: /Wide width/ }).check()
-		await expect(customWidth).toHaveCount(0)
-		await menu.getByRole('radio', { name: 'Custom width' }).check()
-		await expect(customWidth).toHaveValue('480')
-		await expect(block).toHaveCSS('width', '480px')
-		const customForm = await publishCurrentLayout()
-		await expect(customForm).toHaveCSS('width', '480px')
-		await publicPage.setViewportSize({ width: 360, height: 800 })
-		const mobileWidth = await customForm.evaluate(
-			element => element.getBoundingClientRect().width
-		)
-		expect(mobileWidth).toBeLessThanOrEqual(360)
-	} finally {
-		await publicPage.close()
-	}
+	await menu.getByRole('radio', { name: 'Custom width' }).check()
+	const customWidth = menu.getByRole('spinbutton', { name: 'Maximum width (px)' })
+	await customWidth.fill('480')
+	await expect(block).toHaveCSS('width', '480px')
+	await menu.getByRole('radio', { name: /Wide width/ }).check()
+	await expect(customWidth).toHaveCount(0)
+	await menu.getByRole('radio', { name: 'Custom width' }).check()
+	await expect(customWidth).toHaveValue('480')
+	await expect(block).toHaveCSS('width', '480px')
+	const customMarkup = await editor.getEditedPostContent()
+
+	const post = await requestUtils.rest({
+		path: '/wp/v2/posts',
+		method: 'POST',
+		data: {
+			title: 'Form widths',
+			status: 'publish',
+			content: [contentMarkup, wideMarkup, fullMarkup, customMarkup].join('\n\n'),
+		},
+	})
+	await page.goto(`/?p=${post.id}`, { waitUntil: 'domcontentloaded' })
+	const forms = page.locator('.wp-block-famehelsinki-donation-form')
+	await expect(forms).toHaveCount(4)
+	await expect(forms.nth(0)).toHaveCSS('width', '645px')
+	await expect(forms.nth(1)).toHaveClass(/\balignwide\b/)
+	await expect(forms.nth(1)).toHaveCSS('width', '1340px')
+	await expect(forms.nth(2)).toHaveClass(/\balignfull\b/)
+	const fullWidth = await forms.nth(2).evaluate(element => element.getBoundingClientRect().width)
+	expect(fullWidth).toBeGreaterThan(1340)
+	const customForm = forms.nth(3)
+	await expect(customForm).toHaveCSS('width', '480px')
+	await page.setViewportSize({ width: 360, height: 800 })
+	const mobileWidth = await customForm.evaluate(element => element.getBoundingClientRect().width)
+	expect(mobileWidth).toBeLessThanOrEqual(360)
 })
 
 test('only offers widths supported by the parent layout inside a column', async ({
@@ -268,17 +278,33 @@ for (const { theme, restricted, color, rgb } of [
 					content: await editor.getEditedPostContent(),
 				},
 			})
-			const expectFormStyles = async (form: typeof block) => {
-				await expect(form).toHaveCSS('background-color', rgb)
-				await expect(form).toHaveCSS('padding-top', '24px')
-				await expect(form).toHaveCSS('border-top-width', '3px')
-				await expect(form).toHaveCSS('border-top-style', 'solid')
-				await expect(form).toHaveCSS('border-top-color', 'rgb(64, 16, 96)')
-				await expect(form).toHaveCSS('border-top-left-radius', '16px')
-				await expect(form).toHaveCSS('width', '480px')
-			}
+			const expectFormStyles = (form: typeof block) =>
+				expect
+					.poll(() =>
+						form.evaluate(element => {
+							const style = getComputedStyle(element)
+							return {
+								backgroundColor: style.backgroundColor,
+								paddingTop: style.paddingTop,
+								borderTopWidth: style.borderTopWidth,
+								borderTopStyle: style.borderTopStyle,
+								borderTopColor: style.borderTopColor,
+								borderTopLeftRadius: style.borderTopLeftRadius,
+								width: style.width,
+							}
+						})
+					)
+					.toEqual({
+						backgroundColor: rgb,
+						paddingTop: '24px',
+						borderTopWidth: '3px',
+						borderTopStyle: 'solid',
+						borderTopColor: 'rgb(64, 16, 96)',
+						borderTopLeftRadius: '16px',
+						width: '480px',
+					})
 			await expectFormStyles(block)
-			await page.goto(`/?p=${post.id}`)
+			await page.goto(`/?p=${post.id}`, { waitUntil: 'domcontentloaded' })
 			await expectFormStyles(page.locator('.wp-block-famehelsinki-donation-form'))
 		} finally {
 			await setOrganization(requestUtils)
@@ -578,6 +604,7 @@ test('the form inserter offers optional sections and inserts headings before sub
 	await page.locator('.block-editor-block-list__empty-block-inserter button').click()
 
 	const menu = page.getByRole('menu', { name: 'Add block', exact: true })
+	await expect(menu.getByRole('menuitem').first()).toHaveText('Additional field')
 	for (const name of ['Contact form', 'Campaigns', 'Paragraph', 'Heading']) {
 		await expect(menu.getByRole('menuitem', { name, exact: true })).toBeVisible()
 	}
@@ -585,6 +612,244 @@ test('the form inserter offers optional sections and inserts headings before sub
 	await expect(
 		form.locator('[data-type="core/heading"] + [data-type="famehelsinki/form-controls"]')
 	).toHaveCount(1)
+})
+
+test('an added field uses a stable automatic key with an override in Advanced', async ({
+	admin,
+	editor,
+	page,
+	requestUtils,
+}) => {
+	await setOrganization(requestUtils)
+	await admin.createNewPost({ title: 'Add a donation field' })
+	await editor.insertBlock({ name: 'famehelsinki/donation-form' })
+	const form = editor.canvas.locator('[data-type="famehelsinki/donation-form"]')
+	const submit = form.locator('[data-type="famehelsinki/form-controls"]')
+	await expect(submit).toBeVisible()
+	const column = find(await editor.getBlocks({ full: true }), 'core/column')
+	await editor.insertBlock(
+		{ name: 'famehelsinki/custom-data-field' },
+		{ clientId: column.clientId }
+	)
+	const field = form.locator('[data-type="famehelsinki/custom-data-field"]')
+	await editor.selectBlocks(field)
+
+	await editor.openDocumentSettingsSidebar()
+	const label = page.getByRole('textbox', { name: 'Label', exact: true })
+	const inlineLabel = field.getByRole('textbox', { name: 'Label', exact: true })
+	const key = page.getByRole('textbox', { name: 'Field key', exact: true })
+	await expect(key).toHaveCount(0)
+	await inlineLabel.pressSequentially('Tilaan & luen uutiskirjeen')
+	await expect(label).toHaveValue('Tilaan & luen uutiskirjeen')
+	await page.getByRole('button', { name: 'Advanced', exact: true }).click()
+	await expect(key).toHaveValue('tilaan_luen_uutiskirjeen')
+	await label.fill('Uutiset & tapahtumat')
+	await label.press('Tab')
+	await expect(inlineLabel).toHaveText('Uutiset & tapahtumat')
+	await expect(key).toHaveValue('tilaan_luen_uutiskirjeen')
+	await key.fill('')
+	await key.press('Tab')
+	await expect(key).toHaveValue('uutiset_tapahtumat')
+	await key.fill('newsletter')
+	await key.press('Tab')
+	await expect(key).toHaveValue('newsletter')
+	const id = await editor.publishPost()
+	await page.goto(`/?p=${id}`)
+	await expect(page.getByRole('textbox', { name: 'Uutiset & tapahtumat' })).toHaveAttribute(
+		'name',
+		'custom_data[newsletter]'
+	)
+})
+
+test('additional radio buttons and a dropdown submit their own choices', async ({
+	admin,
+	editor,
+	page,
+	requestUtils,
+}) => {
+	await setOrganization(requestUtils)
+	await admin.createNewPost({ title: 'Donation form with radio choices' })
+	await editor.insertBlock({ name: 'famehelsinki/donation-form' })
+	await expect(editor.canvas.locator('[data-type="famehelsinki/donation-amounts"]')).toBeVisible()
+	const blocks = await editor.getBlocks({ full: true })
+	const column = find(blocks, 'core/column')
+	await setSinglePaymentProvider(page, find(blocks, 'famehelsinki/donation-providers').clientId)
+	const choices = [
+		{ label: 'Email', value: 'email' },
+		{ label: 'Text message', value: 'sms' },
+	]
+	for (const attributes of [
+		{
+			fieldType: 'radio',
+			fieldKey: 'contact_method',
+			label: 'Contact method',
+			required: true,
+		},
+		{ fieldType: 'select', fieldKey: 'delivery_method', label: 'Delivery method' },
+		{ fieldType: 'radio', fieldKey: 'reminder_method', label: 'Reminder method' },
+	]) {
+		await editor.insertBlock(
+			{ name: 'famehelsinki/custom-data-field', attributes: { ...attributes, choices } },
+			{ clientId: column.clientId }
+		)
+	}
+	await expect(editor.canvas.getByRole('radio', { name: 'Text message' })).toHaveCount(2)
+	const id = await editor.publishPost()
+
+	const submissions: Record<string, unknown>[] = []
+	await page.route('**/donation/e2e-ok*', async route => {
+		submissions.push(route.request().postDataJSON())
+		await route.fulfill({
+			json: { redirect_url: `${process.env.WP_BASE_URL}/?donation=success` },
+		})
+	})
+	await page.setViewportSize({ width: 320, height: 780 })
+	await page.goto(`/?p=${id}`)
+	const form = page.locator('form.fame-form--donations')
+	const contactMethod = form.getByRole('group', { name: /Contact method/ })
+	const email = contactMethod.getByRole('radio', { name: 'Email', exact: true })
+	const sms = contactMethod.getByRole('radio', { name: 'Text message', exact: true })
+	const submit = form.locator('button[type="submit"]')
+	await expect(submit).toHaveAttribute('aria-disabled', 'true')
+	await submit.press('Enter')
+	await expect(email).toBeFocused()
+	await expect(email).toHaveAttribute('aria-invalid', 'true')
+	await expect(contactMethod.locator('.fame-form__feedback--invalid')).toBeVisible()
+	const smsRow = contactMethod.getByText('Text message', { exact: true })
+	const { width, height } = await smsRow.evaluate(row => {
+		const bounds = row.getBoundingClientRect()
+		return { width: bounds.width, height: bounds.height }
+	})
+	expect(height).toBeGreaterThanOrEqual(44)
+	await smsRow.click({ position: { x: width - 4, y: height / 2 } })
+	await expect(sms).toBeChecked()
+	await sms.press('ArrowUp')
+	await expect(email).toBeChecked()
+	await email.press('ArrowDown')
+	await expect(sms).toBeChecked()
+	await expect(sms).toHaveAttribute('aria-invalid', 'false')
+	await form.getByRole('combobox', { name: 'Delivery method' }).selectOption('email')
+	await expect(submit).toBeEnabled()
+	await submit.click()
+	await page.waitForURL('**/?donation=success')
+	expect(submissions).toHaveLength(1)
+	expect(submissions[0].custom_data).toEqual({
+		contact_method: 'sms',
+		delivery_method: 'email',
+	})
+})
+
+test('copies get numbered additional field keys and unresolved conflicts block saving', async ({
+	admin,
+	editor,
+	page,
+	requestUtils,
+}) => {
+	await setOrganization(requestUtils)
+	await admin.createNewPost({ title: 'Copied additional field' })
+	await editor.insertBlock({ name: 'famehelsinki/donation-form' })
+	const form = editor.canvas.locator('[data-type="famehelsinki/donation-form"]')
+	await expect(form.locator('[data-type="famehelsinki/donation-amounts"]')).toBeVisible()
+	const blocks = await editor.getBlocks({ full: true })
+	const column = find(blocks, 'core/column')
+	// Complete the fixture before creating the undo history for field copies.
+	await setSinglePaymentProvider(page, find(blocks, 'famehelsinki/donation-providers').clientId)
+	const fieldName = 'famehelsinki/custom-data-field'
+	await editor.insertBlock(
+		{
+			name: fieldName,
+			attributes: {
+				fieldType: 'select',
+				label: 'Newsletter frequency',
+				fieldKey: 'newsletter',
+				choices: [{ label: 'Monthly digest', value: 'monthly' }],
+			},
+		},
+		{ clientId: column.clientId }
+	)
+	const fields = form.locator(`[data-type="${fieldName}"]`)
+	await expect(fields.first().getByRole('combobox')).toBeVisible()
+	const originalId = await fields.first().getAttribute('data-block')
+	const duplicate = () =>
+		page.evaluate(async id => {
+			const [copy] = await (window as any).wp.data
+				.dispatch('core/block-editor')
+				.duplicateBlocks([id])
+			return copy
+		}, originalId)
+	const readKey = (id: string) =>
+		page.evaluate(
+			clientId =>
+				(window as any).wp.data.select('core/block-editor').getBlockAttributes(clientId)
+					?.fieldKey,
+			id
+		)
+	const copyId = await duplicate()
+	await expect.poll(() => readKey(copyId)).toBe('newsletter_2')
+	const secondCopyId = await duplicate()
+	await expect.poll(() => readKey(secondCopyId)).toBe('newsletter_3')
+	await expect(fields).toHaveCount(3)
+	await page.evaluate(() => (window as any).wp.data.dispatch('core/editor').undo())
+	await expect(fields).toHaveCount(2)
+	await page.evaluate(() => (window as any).wp.data.dispatch('core/editor').redo())
+	await expect(fields).toHaveCount(3)
+	await expect.poll(() => readKey(secondCopyId)).toBe('newsletter_3')
+
+	const original = form.locator(`[data-block="${originalId}"]`)
+	const copy = form.locator(`[data-block="${copyId}"]`)
+	const duplicateMessage = form
+		.locator('.components-notice.is-error')
+		.getByText('The field key “newsletter” is used more than once.')
+	const sidebar = page.getByRole('region', { name: 'Editor settings' })
+	const repairMessage = sidebar
+		.locator('.components-notice.is-error')
+		.getByText(
+			'This field key is already used. Clear this field’s key in Advanced to generate a new one.'
+		)
+	const savingLocked = () =>
+		page.evaluate(() => (window as any).wp.data.select('core/editor').isPostSavingLocked())
+	await expect.poll(savingLocked).toBe(false)
+
+	await page.evaluate(
+		({ copyBlock, columnId }) =>
+			(window as any).wp.data
+				.dispatch('core/block-editor')
+				.moveBlocksToPosition([copyBlock], columnId, columnId, 0),
+		{ copyBlock: copyId, columnId: column.clientId }
+	)
+	await expect(fields.first()).toHaveAttribute('data-block', copyId)
+	await editor.selectBlocks(copy)
+	await editor.openDocumentSettingsSidebar()
+	await page.getByRole('button', { name: 'Advanced', exact: true }).click()
+	const key = page.getByRole('textbox', { name: 'Field key', exact: true })
+	await expect(key).toHaveValue('newsletter_2')
+	await key.fill('newsletter')
+	await key.press('Tab')
+	await expect(duplicateMessage).toHaveCount(1)
+	await expect(repairMessage).toBeVisible()
+	await expect.poll(savingLocked).toBe(true)
+	const invalidContent = await editor.getEditedPostContent()
+	await key.fill('newsletter_2')
+	await key.press('Tab')
+	await expect(key).toHaveValue('newsletter_2')
+	await expect(duplicateMessage).toHaveCount(0)
+	await expect.poll(savingLocked).toBe(false)
+	await editor.selectBlocks(original)
+	await expect(key).toHaveValue('newsletter')
+
+	const post = await requestUtils.rest({
+		path: '/wp/v2/posts',
+		method: 'POST',
+		data: { title: 'Previously conflicting fields', status: 'draft', content: invalidContent },
+	})
+	await admin.editPost(post.id)
+	await expect(duplicateMessage).toHaveCount(1)
+	await expect.poll(savingLocked).toBe(true)
+	await editor.selectBlocks(fields.first())
+	await editor.openDocumentSettingsSidebar()
+	await expect(repairMessage).toHaveCount(0)
+	await editor.selectBlocks(fields.nth(1))
+	await expect(repairMessage).toHaveCount(0)
 })
 
 test('restoring donation type puts it before amount fields instead of after submit', async ({
