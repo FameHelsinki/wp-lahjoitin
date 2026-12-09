@@ -43,8 +43,7 @@ export default function Edit({
 			const editor = select(blockEditorStore)
 			const [formId] = editor.getBlockParentsByBlockName(clientId, FORM_BLOCK)
 			const posts = select('core/editor') as
-				| { isSavingPost?: () => boolean; isAutosavingPost?: () => boolean }
-				| undefined
+				{ isSavingPost?: () => boolean; isAutosavingPost?: () => boolean } | undefined
 			return {
 				formBlocks: formId ? (editor.getBlocks(formId) as Block[]) : null,
 				isSaving: !!posts?.isSavingPost?.() && !posts?.isAutosavingPost?.(),

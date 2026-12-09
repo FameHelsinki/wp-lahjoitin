@@ -208,7 +208,7 @@
 }
 
 .wp-block-famehelsinki-donation-form.fame-form--width-limited:not(
-.alignleft, .alignright, [data-align="left"], [data-align="right"]
+	.alignleft, .alignright, [data-align="left"], [data-align="right"]
 ) {
 	margin-inline: auto;
 }
@@ -533,7 +533,6 @@ input {
 	padding: 0;
 	margin: -1px;
 	overflow: hidden;
-	clip: rect(0 0 0 0);
 	clip-path: inset(50%);
 	white-space: nowrap;
 	border: 0;

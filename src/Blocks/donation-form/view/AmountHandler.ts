@@ -101,8 +101,7 @@ export class AmountWrapper {
 	ensureSelection(): number {
 		// 1) Keep current selection if any (legacy markup might have `checked`).
 		const selected = Array.prototype.find.call(this.#buttons, button => button.checked) as
-			| HTMLInputElement
-			| undefined
+			HTMLInputElement | undefined
 		if (selected) {
 			const amount = parseInt(selected.value) || 0
 			if (this.#other) {
@@ -460,8 +459,7 @@ export default class AmountHandler {
 
 			// Ensure that state is up to date.
 			const selected = Array.prototype.find.call(types, (t: any) => t?.checked) as
-				| HTMLInputElement
-				| undefined
+				HTMLInputElement | undefined
 
 			if (selected?.value) {
 				this.#updateType(selected.value)
