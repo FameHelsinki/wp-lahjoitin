@@ -106,7 +106,11 @@
 }
 
 /* Legend */
-.editor-styles-wrapper .wp-block-famehelsinki-donation-form .fame-form__legend {
+.editor-styles-wrapper .wp-block-famehelsinki-donation-form
+:is(
+	.fame-form__legend,
+	.wp-block-heading:where(:has(+ .wp-block-famehelsinki-custom-data-field))
+) {
 	line-height: 1.3;
 	margin: 0 0 0.5rem 0;
 	font-size: var(--section-label-font-size, 1.25em);
