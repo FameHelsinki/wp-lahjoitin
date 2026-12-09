@@ -17,12 +17,17 @@ domReady(() => {
 	if (!form) return
 
 	const translations = {
+		customDataTooLarge: __(
+			'Additional information is too long. Shorten your answers.',
+			'fame_lahjoitukset'
+		),
 		submitError: __(
 			'The donation could not be submitted. Please try again.',
 			'fame_lahjoitukset'
 		),
 		errors: {
 			_default: {
+				required: __('This field is required.', 'fame_lahjoitukset'),
 				unknown: __('Invalid value', 'fame_lahjoitukset'),
 			},
 			amount: {
@@ -65,14 +70,14 @@ domReady(() => {
 				sprintf(
 					/* translators: %1$s: minimum amount, %2$s: currency symbol */
 					__('The minimum donation amount is %1$s%2$s.', 'fame_lahjoitukset'),
-					min,
+					String(min),
 					unit
 				),
 			max: (max: number, unit: string) =>
 				sprintf(
 					/* translators: %1$s: maximum amount, %2$s: currency symbol */
 					__('The maximum donation amount is %1$s%2$s.', 'fame_lahjoitukset'),
-					max,
+					String(max),
 					unit
 				),
 		},

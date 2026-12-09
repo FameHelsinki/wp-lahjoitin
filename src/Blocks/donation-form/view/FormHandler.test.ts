@@ -1,4 +1,5 @@
 import { jest, describe, beforeEach, afterEach, test, expect } from '@jest/globals'
+import { TextEncoder } from 'node:util'
 import FormHandler from './FormHandler'
 import { ErrorTranslations } from './Validation.ts'
 import { FormResultEvent, FormSubmitEvent } from './Events.ts'
@@ -430,7 +431,7 @@ describe('FormHandler events', () => {
 
 	test('a rejected request is announced and logged', async () => {
 		const requestError = new TypeError('Failed to fetch')
-		;(globalThis as any).fetch = jest.fn().mockRejectedValue(requestError)
+		;(globalThis as any).fetch = jest.fn<() => Promise<any>>().mockRejectedValue(requestError)
 
 		submit()
 		await flush()
@@ -443,7 +444,7 @@ describe('FormHandler events', () => {
 
 	test('a non-JSON server failure is announced and logged', async () => {
 		const parseError = new SyntaxError('Unexpected token <')
-		;(globalThis as any).fetch = jest.fn().mockResolvedValue({
+		;(globalThis as any).fetch = jest.fn<() => Promise<any>>().mockResolvedValue({
 			ok: false,
 			statusText: 'Server Error',
 			json: async () => {
@@ -462,7 +463,7 @@ describe('FormHandler events', () => {
 
 	test('mutated detail.data is sent in the request body', async () => {
 		const fetchMock = jest
-			.fn()
+			.fn<() => Promise<any>>()
 			.mockResolvedValue({ ok: true, json: async () => ({ redirect_url: '/thanks' }) })
 		;(globalThis as any).fetch = fetchMock
 
@@ -477,7 +478,7 @@ describe('FormHandler events', () => {
 
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 
-		const [, options] = fetchMock.mock.calls[0] as [URL, RequestInit]
+		const [, options] = fetchMock.mock.calls[0] as unknown as [URL, RequestInit]
 		const body = JSON.parse(options.body as string)
 		expect(body).toEqual({
 			amount: '1000',
@@ -486,6 +487,75 @@ describe('FormHandler events', () => {
 			email: '',
 			campaign: 'spring',
 		})
+	})
+
+	test('submits additional checkbox states and omits disabled fields', async () => {
+		const formWithMetadata = form.cloneNode(true) as HTMLFormElement
+		formWithMetadata.insertAdjacentHTML(
+			'afterbegin',
+			`<div data-custom-data-field="newsletter">
+				<input type="checkbox" name="custom_data[newsletter]" checked />
+			</div>
+			<fieldset data-custom-data-field="certificate">
+				<input type="checkbox" name="custom_data[certificate]" />
+			</fieldset>
+			<div data-custom-data-field="email">
+				<input name="custom_data[email]" value="certificate@example.test" />
+			</div>`
+		)
+		form.replaceWith(formWithMetadata)
+		form = formWithMetadata
+		handler = new FormHandler('https://api.lahjoitin.fi', 'my-org', form)
+		form.querySelector<HTMLInputElement>('[name="email"]')!.value = 'donor@example.test'
+		const newsletter = form.querySelector<HTMLInputElement>('[name="custom_data[newsletter]"]')!
+		const certificate = form.querySelector<HTMLFieldSetElement>(
+			'[data-custom-data-field="certificate"]'
+		)!
+
+		const fetchMock = jest
+			.fn<(url: URL, options: RequestInit) => Promise<Pick<Response, 'ok' | 'json'>>>()
+			.mockResolvedValue({ ok: true, json: async () => ({ redirect_url: '/thanks' }) })
+		Object.assign(globalThis, { fetch: fetchMock })
+		on('fame-lahjoitukset-result', event => event.preventDefault())
+
+		const originalEncoder = Object.getOwnPropertyDescriptor(globalThis, 'TextEncoder')
+		Object.defineProperty(globalThis, 'TextEncoder', { configurable: true, value: TextEncoder })
+		try {
+			submit()
+			await flush()
+
+			newsletter.checked = false
+			newsletter.required = true
+			submit()
+			await flush()
+			expect(fetchMock).toHaveBeenCalledTimes(1)
+
+			newsletter.required = false
+			form.querySelector<HTMLInputElement>('[name="custom_data[email]"]')!.value = ''
+			submit()
+			await flush()
+
+			newsletter.disabled = true
+			certificate.disabled = true
+			submit()
+			await flush()
+		} finally {
+			if (originalEncoder) Object.defineProperty(globalThis, 'TextEncoder', originalEncoder)
+			else Reflect.deleteProperty(globalThis, 'TextEncoder')
+		}
+
+		expect(fetchMock).toHaveBeenCalledTimes(3)
+		const [withSelection, withoutSelection, withoutActiveFields] = fetchMock.mock.calls.map(
+			([, { body }]) => JSON.parse(body as string)
+		)
+		expect(withSelection.email).toBe('donor@example.test')
+		expect(withSelection.custom_data).toEqual({
+			newsletter: true,
+			certificate: false,
+			email: 'certificate@example.test',
+		})
+		expect(withoutSelection.custom_data).toEqual({ newsletter: false, certificate: false })
+		expect(withoutActiveFields).not.toHaveProperty('custom_data')
 	})
 
 	test('ignores a second submission while a request is in progress', async () => {
@@ -507,7 +577,7 @@ describe('FormHandler events', () => {
 
 	test('releases the submission guard after a same-document redirect', async () => {
 		const fetchMock = jest
-			.fn()
+			.fn<() => Promise<any>>()
 			.mockResolvedValue({ ok: true, json: async () => ({ redirect_url: '#thanks' }) })
 		;(globalThis as any).fetch = fetchMock
 
@@ -523,7 +593,7 @@ describe('FormHandler events', () => {
 
 	test('releases the submission guard for an empty fragment redirect', async () => {
 		const fetchMock = jest
-			.fn()
+			.fn<() => Promise<any>>()
 			.mockResolvedValue({ ok: true, json: async () => ({ redirect_url: '#' }) })
 		;(globalThis as any).fetch = fetchMock
 
@@ -537,7 +607,7 @@ describe('FormHandler events', () => {
 	test('keeps the submission guard during a redirect to the same URL without a hash', async () => {
 		const redirect = new URL(window.location.href)
 		redirect.hash = ''
-		const fetchMock = jest.fn().mockResolvedValue({
+		const fetchMock = jest.fn<() => Promise<any>>().mockResolvedValue({
 			ok: true,
 			json: async () => ({ redirect_url: redirect.href }),
 		})
@@ -552,7 +622,7 @@ describe('FormHandler events', () => {
 
 	test('restores submission after a bfcache pageshow', async () => {
 		const fetchMock = jest
-			.fn()
+			.fn<() => Promise<any>>()
 			.mockResolvedValue({ ok: true, json: async () => ({ redirect_url: '/thanks' }) })
 		;(globalThis as any).fetch = fetchMock
 
@@ -573,7 +643,7 @@ describe('FormHandler events', () => {
 
 	test('dispatches fame-lahjoitukset-result on success and preventDefault suppresses the redirect', async () => {
 		const fetchMock = jest
-			.fn()
+			.fn<() => Promise<any>>()
 			.mockResolvedValue({ ok: true, json: async () => ({ redirect_url: '/thanks' }) })
 		;(globalThis as any).fetch = fetchMock
 
