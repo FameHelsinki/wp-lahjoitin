@@ -1,7 +1,10 @@
-const config = require('@wordpress/scripts/config/jest-unit.config')
-
-config.moduleNameMapper = {
-	'^@wordpress/block-editor$': '<rootDir>/src/Blocks/common/__mocks__/wordpress-block-editor.js',
+module.exports = {
+	preset: '@wordpress/jest-preset-default',
+	transform: {
+		'\\.[jt]sx?$': ['babel-jest', { presets: ['@wordpress/babel-preset-default'] }],
+	},
+	moduleNameMapper: {
+		'^@wordpress/block-editor$':
+			'<rootDir>/src/Blocks/common/__mocks__/wordpress-block-editor.js',
+	},
 }
-
-module.exports = config

@@ -1,10 +1,7 @@
 import type { RequestUtils } from '@wordpress/e2e-test-utils-playwright'
 
 export type AccessibilityFormScenario =
-	| 'minimal'
-	| 'optional-contact'
-	| 'required-phone'
-	| 'all-features'
+	'minimal' | 'optional-contact' | 'required-phone' | 'all-features'
 
 export interface AccessibilityFormFixture {
 	title: string
