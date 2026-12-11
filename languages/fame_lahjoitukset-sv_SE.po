@@ -1048,5 +1048,295 @@ msgctxt "block description"
 msgid "Collects an additional piece of information with a donation."
 msgstr "Samlar in en tilläggsuppgift i samband med en donation."
 
+#: src/Settings.php:83
+msgid "Lahjoitin settings"
+msgstr "Inställningar för Lahjoitin"
+
+#: src/Settings.php:87
+msgid "General"
+msgstr "Allmänt"
+
+#: src/Settings.php:92
+msgid "Webhooks"
+msgstr "Webhooks"
+
+#: src/Webhooks/Admin.php:103
+msgid "Webhook status"
+msgstr "Status för webhooks"
+
+#: src/Webhooks/Admin.php:105
+msgid "Endpoint URL"
+msgstr "Mottagarens URL"
+
+#: src/Webhooks/Admin.php:109
+msgid "Copied"
+msgstr "Kopierad"
+
+#: src/Webhooks/Admin.php:110
+msgid "Copy URL"
+msgstr "Kopiera URL"
+
+#: src/Webhooks/Admin.php:115
+msgid "Organization slug"
+msgstr "Organisationsslug"
+
+#: src/Webhooks/Admin.php:116
+msgid "Not configured"
+msgstr "Inte konfigurerad"
+
+#: src/Webhooks/Admin.php:119
+msgid "Signing secret"
+msgstr "Signeringshemlighet"
+
+#: src/Webhooks/Admin.php:123
+msgid "Configured"
+msgstr "Konfigurerad"
+
+#: src/Webhooks/Admin.php:124
+msgid "Missing or invalid"
+msgstr "Saknas eller är ogiltig"
+
+#: src/Webhooks/Admin.php:128
+msgid "Registered listeners"
+msgstr "Registrerade lyssnare"
+
+#: src/Webhooks/Admin.php:131
+msgid "No listeners registered."
+msgstr "Inga lyssnare är registrerade."
+
+#: src/Webhooks/Admin.php:168
+msgid "Webhook settings"
+msgstr "Webhook-inställningar"
+
+#: src/Webhooks/Admin.php:176
+msgid "Enable webhook receiver"
+msgstr "Aktivera webhookmottagaren"
+
+#: src/Webhooks/Admin.php:182
+msgid "New signing secret"
+msgstr "Ny signeringshemlighet"
+
+#: src/Webhooks/Admin.php:185
+msgid "Leave blank to keep the current secret."
+msgstr "Lämna fältet tomt för att behålla den nuvarande signeringshemligheten."
+
+#: src/Webhooks/Admin.php:192
+msgid "Enter campaign identifiers separated by commas. With no campaigns selected and the next setting off, all campaigns are accepted."
+msgstr "Ange kampanjidentifierare separerade med kommatecken. Alla kampanjer godtas om kampanjlistan är tom och nästa alternativ är avmarkerat."
+
+#: src/Webhooks/Admin.php:196
+msgid "Include donations without a campaign"
+msgstr "Inkludera donationer utan kampanj"
+
+#: src/Webhooks/Admin.php:199
+msgid "Leave the campaign list empty and select this option to accept only events explicitly marked as having no campaign."
+msgstr "Lämna kampanjlistan tom och markera det här alternativet för att bara godta händelser som uttryckligen har markerats som utan kampanj."
+
+#: src/Webhooks/Admin.php:203
+msgid "Event types"
+msgstr "Händelsetyper"
+
+#: src/Webhooks/Admin.php:206
+msgid "Enter types separated by commas. Leave blank to accept all types."
+msgstr "Ange typerna separerade med kommatecken. Lämna fältet tomt för att godta alla typer."
+
+#: src/Webhooks/Admin.php:210
+msgid "Event log retention (days)"
+msgstr "Händelseloggens lagringstid (dagar)"
+
+#. translators: %d: minimum number of days to retain event metadata.
+#: src/Webhooks/Admin.php:215
+#, php-format
+msgid "Keep event metadata for at least %d days to recognize webhook redeliveries."
+msgstr "Spara händelsernas metadata i minst %d dagar för att känna igen återleveranser av webhooks."
+
+#. translators: %s: source of the webhook setting.
+#: src/Webhooks/Admin.php:247
+#, php-format
+msgid "Managed by %s."
+msgstr "Styrs av %s."
+
+#: src/Webhooks/Admin.php:264
+msgid "Recent webhook events"
+msgstr "Senaste webhookhändelser"
+
+#: src/Webhooks/Admin.php:266
+msgid "No webhook events recorded."
+msgstr "Inga webhookhändelser har registrerats."
+
+#: src/Webhooks/Admin.php:271
+msgid "Received (UTC)"
+msgstr "Mottagen (UTC)"
+
+#: src/Webhooks/Admin.php:272
+msgid "Event ID"
+msgstr "Händelse-ID"
+
+#: src/Webhooks/Admin.php:273
+msgid "Type"
+msgstr "Typ"
+
+#: src/Webhooks/Admin.php:275
+msgid "Status"
+msgstr "Status"
+
+#: src/Webhooks/Admin.php:276
+msgid "Actions"
+msgstr "Åtgärder"
+
+#: src/Webhooks/Admin.php:291
+msgid "View jobs"
+msgstr "Visa jobb"
+
+#: src/Webhooks/Admin.php:306
+msgid "Queue listeners"
+msgstr "Köa lyssnarjobb"
+
+#: src/Webhooks/Admin.php:307
+msgid "Retry after verifying outcome"
+msgstr "Försök igen efter att ha kontrollerat resultatet"
+
+#: src/Webhooks/Admin.php:308
+msgid "Retry failed listeners"
+msgstr "Kör misslyckade lyssnarjobb igen"
+
+#: src/Webhooks/Admin.php:318
+msgid "Verify the listener’s outcome in the connected system. The retry window has expired."
+msgstr "Kontrollera lyssnarens resultat i det anslutna systemet. Tidsfristen för att försöka igen har löpt ut."
+
+#: src/Webhooks/Admin.php:320
+msgid "The event body is no longer available."
+msgstr "Händelsens innehåll är inte längre tillgängligt."
+
+#: src/Webhooks/Admin.php:329
+msgid "Verify what the listener did in the connected system before retrying."
+msgstr "Kontrollera vad lyssnaren gjorde i det anslutna systemet innan du försöker igen."
+
+#. translators: %s: UTC date and time.
+#: src/Webhooks/Admin.php:342
+#, php-format
+msgid "The stopped attempt may still finish. Retry is available no earlier than %s UTC."
+msgstr "Det avbrutna försöket kan fortfarande slutföras. Du kan försöka igen tidigast %s UTC."
+
+#: src/Webhooks/Admin.php:366
+msgid "Webhook settings saved."
+msgstr "Webhook-inställningarna har sparats."
+
+#: src/Webhooks/Admin.php:367
+msgid "Could not save the webhook settings."
+msgstr "Det gick inte att spara webhook-inställningarna."
+
+#: src/Webhooks/Admin.php:368
+msgid "Enter a valid Lahjoitin signing secret."
+msgstr "Ange en giltig signeringshemlighet för Lahjoitin."
+
+#: src/Webhooks/Admin.php:369
+msgid "Check the campaign list, event types and retention days."
+msgstr "Kontrollera kampanjlistan, händelsetyperna och antalet dagar som loggen sparas."
+
+#: src/Webhooks/Admin.php:370
+msgid "Webhook listeners queued."
+msgstr "Lyssnarjobben har lagts i kö."
+
+#: src/Webhooks/Admin.php:371
+msgid "No listener work could be queued. Check whether the event status has changed, the review hold is still active, or an earlier result is waiting to be saved."
+msgstr "Inga lyssnarjobb kunde läggas i kö. Kontrollera om händelsens status har ändrats, om väntetiden för granskning fortfarande gäller eller om ett tidigare resultat väntar på att sparas."
+
+#: src/Webhooks/Admin.php:379
+msgid "Webhook storage could not open a writable MySQL or MariaDB connection for its tables. Check the WordPress database configuration."
+msgstr "Webhookmottagaren kunde inte öppna en MySQL- eller MariaDB-anslutning med skrivbehörighet för sina tabeller. Kontrollera WordPress databasinställningar."
+
+#: src/Webhooks/Admin.php:382
+msgid "Action Scheduler is unavailable. Webhook jobs will wait until it is active."
+msgstr "Action Scheduler är inte tillgänglig. Webhookjobben väntar tills Action Scheduler är aktiv."
+
+#: src/Webhooks/Admin.php:384
+msgid "Webhook jobs are overdue. Check the site scheduler."
+msgstr "Webhookjobb har inte körts i tid. Kontrollera webbplatsens schemaläggning."
+
+#: src/Webhooks/Admin.php:387
+msgid "Some webhook event bodies are past their retention limit and still await cleanup."
+msgstr "Lagringstiden har löpt ut för innehållet i vissa webhookhändelser. Innehållet väntar fortfarande på att tas bort."
+
+#: src/Webhooks/Admin.php:391
+msgid "Some recent webhook events have failed listeners."
+msgstr "Lyssnarjobb för vissa av de senaste webhookhändelserna har misslyckats."
+
+#: src/Webhooks/Admin.php:394
+msgid "Some recent webhook events are waiting for listeners."
+msgstr "Vissa av de senaste webhookhändelserna väntar på lyssnare."
+
+#: src/Webhooks/Admin.php:397
+msgid "Some webhook listeners stopped without a confirmed outcome. Verify the outcome before retrying."
+msgstr "Vissa lyssnarjobb avslutades utan bekräftat resultat. Kontrollera resultatet innan du försöker igen."
+
+#: src/Webhooks/Admin.php:414
+msgid "PHP constant"
+msgstr "PHP-konstanten"
+
+#: src/Webhooks/Admin.php:415
+msgid "environment variable"
+msgstr "miljövariabeln"
+
+#: src/Webhooks/Admin.php:416
+msgid "WordPress settings"
+msgstr "WordPress-inställningarna"
+
+#: src/Webhooks/Admin.php:423
+msgid "Queued"
+msgstr "I kö"
+
+#: src/Webhooks/Admin.php:424
+msgid "Done"
+msgstr "Slutförd"
+
+#: src/Webhooks/Admin.php:425
+msgid "Failed"
+msgstr "Misslyckad"
+
+#: src/Webhooks/Admin.php:426
+msgid "Waiting for listeners"
+msgstr "Väntar på lyssnare"
+
+#: src/Webhooks/Admin.php:427
+msgid "Needs review"
+msgstr "Behöver granskas"
+
+#: src/Webhooks/Admin.php:428
+msgid "Ignored"
+msgstr "Ignorerad"
+
+#: src/Webhooks/Admin.php:476
+msgid "You cannot manage webhook settings."
+msgstr "Du har inte behörighet att hantera webhook-inställningarna."
+
+#: src/Webhooks/Receiver.php:78
+msgid "Webhook receiver is not configured."
+msgstr "Webhookmottagaren är inte konfigurerad."
+
+#: src/Webhooks/Receiver.php:83
+msgid "Webhook body is too large."
+msgstr "Webhookens innehåll är för stort."
+
+#: src/Webhooks/Receiver.php:94
+msgid "Invalid webhook signature."
+msgstr "Ogiltig webhooksignatur."
+
+#: src/Webhooks/Receiver.php:103
+msgid "Invalid webhook event."
+msgstr "Ogiltig webhookhändelse."
+
+#: src/Webhooks/Receiver.php:107
+msgid "Webhook organization does not match."
+msgstr "Webhookens organisation stämmer inte överens med inställningarna."
+
+#: src/Webhooks/Receiver.php:118
+msgid "Webhook acceptance check failed."
+msgstr "Det gick inte att kontrollera om webhooken kunde tas emot."
+
+#: src/Webhooks/Receiver.php:124
+msgid "Webhook event could not be stored."
+msgstr "Webhookhändelsen kunde inte sparas."
+
 #~ msgid "Donation provider"
 #~ msgstr "Donationsleverantör"

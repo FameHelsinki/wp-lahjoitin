@@ -13,6 +13,8 @@ use Psr\Container\ContainerInterface;
  */
 class Rest implements ComponentInterface, ContainerInjectionInterface
 {
+    public const NAMESPACE = 'fame-lahjoitukset/v1';
+
     /**
      * Constructs a new instance.
      */
@@ -36,7 +38,7 @@ class Rest implements ComponentInterface, ContainerInjectionInterface
     #[Action('rest_api_init')]
     public function registerRoutes(): void
     {
-        register_rest_route('fame-lahjoitukset/v1', '/providers', [
+        register_rest_route(self::NAMESPACE, '/providers', [
             'methods'             => 'GET',
             'callback'            => [$this, 'getProviders'],
             'permission_callback' => static fn(): bool => current_user_can('edit_posts'),

@@ -3,6 +3,10 @@ parameters:
     paths:
         - src/
         - templates/
+    scanFiles:
+        - vendor/woocommerce/action-scheduler/functions.php
+        - vendor/woocommerce/action-scheduler/classes/abstracts/ActionScheduler_Store.php
+        - vendor/woocommerce/action-scheduler/classes/actions/ActionScheduler_Action.php
     ignoreErrors:
         -
          	identifier: constant.notFound

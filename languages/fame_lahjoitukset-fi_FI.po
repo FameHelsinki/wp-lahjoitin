@@ -1047,5 +1047,295 @@ msgctxt "block description"
 msgid "Collects an additional piece of information with a donation."
 msgstr "Kerää lisätiedon lahjoituksen yhteydessä."
 
+#: src/Settings.php:83
+msgid "Lahjoitin settings"
+msgstr "Lahjoittimen asetukset"
+
+#: src/Settings.php:87
+msgid "General"
+msgstr "Yleiset"
+
+#: src/Settings.php:92
+msgid "Webhooks"
+msgstr "Webhookit"
+
+#: src/Webhooks/Admin.php:103
+msgid "Webhook status"
+msgstr "Webhookien tila"
+
+#: src/Webhooks/Admin.php:105
+msgid "Endpoint URL"
+msgstr "Vastaanotto-osoite"
+
+#: src/Webhooks/Admin.php:109
+msgid "Copied"
+msgstr "Kopioitu"
+
+#: src/Webhooks/Admin.php:110
+msgid "Copy URL"
+msgstr "Kopioi osoite"
+
+#: src/Webhooks/Admin.php:115
+msgid "Organization slug"
+msgstr "Organisaation tunniste"
+
+#: src/Webhooks/Admin.php:116
+msgid "Not configured"
+msgstr "Ei määritetty"
+
+#: src/Webhooks/Admin.php:119
+msgid "Signing secret"
+msgstr "Allekirjoitussalaisuus"
+
+#: src/Webhooks/Admin.php:123
+msgid "Configured"
+msgstr "Määritetty"
+
+#: src/Webhooks/Admin.php:124
+msgid "Missing or invalid"
+msgstr "Puuttuu tai on virheellinen"
+
+#: src/Webhooks/Admin.php:128
+msgid "Registered listeners"
+msgstr "Rekisteröidyt kuuntelijat"
+
+#: src/Webhooks/Admin.php:131
+msgid "No listeners registered."
+msgstr "Kuuntelijoita ei ole rekisteröity."
+
+#: src/Webhooks/Admin.php:168
+msgid "Webhook settings"
+msgstr "Webhook-asetukset"
+
+#: src/Webhooks/Admin.php:176
+msgid "Enable webhook receiver"
+msgstr "Ota webhook-vastaanotin käyttöön"
+
+#: src/Webhooks/Admin.php:182
+msgid "New signing secret"
+msgstr "Uusi allekirjoitussalaisuus"
+
+#: src/Webhooks/Admin.php:185
+msgid "Leave blank to keep the current secret."
+msgstr "Säilytä nykyinen salaisuus jättämällä kenttä tyhjäksi."
+
+#: src/Webhooks/Admin.php:192
+msgid "Enter campaign identifiers separated by commas. With no campaigns selected and the next setting off, all campaigns are accepted."
+msgstr "Anna kampanjatunnukset pilkuilla erotettuina. Jos lista on tyhjä ja seuraava asetus on pois käytöstä, kaikki kampanjat hyväksytään."
+
+#: src/Webhooks/Admin.php:196
+msgid "Include donations without a campaign"
+msgstr "Hyväksy myös kampanjattomat lahjoitukset"
+
+#: src/Webhooks/Admin.php:199
+msgid "Leave the campaign list empty and select this option to accept only events explicitly marked as having no campaign."
+msgstr "Jos haluat hyväksyä vain nimenomaisesti kampanjattomiksi merkityt tapahtumat, jätä kampanjalista tyhjäksi ja valitse tämä asetus."
+
+#: src/Webhooks/Admin.php:203
+msgid "Event types"
+msgstr "Tapahtumatyypit"
+
+#: src/Webhooks/Admin.php:206
+msgid "Enter types separated by commas. Leave blank to accept all types."
+msgstr "Anna tapahtumatyypit pilkuilla erotettuina. Jätä kenttä tyhjäksi, jos haluat hyväksyä kaikki tapahtumatyypit."
+
+#: src/Webhooks/Admin.php:210
+msgid "Event log retention (days)"
+msgstr "Tapahtumalokin säilytysaika (päivää)"
+
+#. translators: %d: minimum number of days to retain event metadata.
+#: src/Webhooks/Admin.php:215
+#, php-format
+msgid "Keep event metadata for at least %d days to recognize webhook redeliveries."
+msgstr "Säilytä tapahtumien metatiedot vähintään %d päivää, jotta webhookien uusintatoimitukset voidaan tunnistaa."
+
+#. translators: %s: source of the webhook setting.
+#: src/Webhooks/Admin.php:247
+#, php-format
+msgid "Managed by %s."
+msgstr "Asetuksen lähde on %s."
+
+#: src/Webhooks/Admin.php:264
+msgid "Recent webhook events"
+msgstr "Viimeisimmät webhook-tapahtumat"
+
+#: src/Webhooks/Admin.php:266
+msgid "No webhook events recorded."
+msgstr "Webhook-tapahtumia ei ole kirjattu."
+
+#: src/Webhooks/Admin.php:271
+msgid "Received (UTC)"
+msgstr "Vastaanotettu (UTC)"
+
+#: src/Webhooks/Admin.php:272
+msgid "Event ID"
+msgstr "Tapahtumatunnus"
+
+#: src/Webhooks/Admin.php:273
+msgid "Type"
+msgstr "Tyyppi"
+
+#: src/Webhooks/Admin.php:275
+msgid "Status"
+msgstr "Tila"
+
+#: src/Webhooks/Admin.php:276
+msgid "Actions"
+msgstr "Toiminnot"
+
+#: src/Webhooks/Admin.php:291
+msgid "View jobs"
+msgstr "Näytä työt"
+
+#: src/Webhooks/Admin.php:306
+msgid "Queue listeners"
+msgstr "Lisää kuuntelijatyöt jonoon"
+
+#: src/Webhooks/Admin.php:307
+msgid "Retry after verifying outcome"
+msgstr "Yritä uudelleen tuloksen tarkistamisen jälkeen"
+
+#: src/Webhooks/Admin.php:308
+msgid "Retry failed listeners"
+msgstr "Yritä epäonnistuneita kuuntelijatöitä uudelleen"
+
+#: src/Webhooks/Admin.php:318
+msgid "Verify the listener’s outcome in the connected system. The retry window has expired."
+msgstr "Tarkista kuuntelijan työn lopputulos liitetyssä järjestelmässä. Uudelleenyrityksen määräaika on umpeutunut."
+
+#: src/Webhooks/Admin.php:320
+msgid "The event body is no longer available."
+msgstr "Tapahtumarunko ei ole enää saatavilla."
+
+#: src/Webhooks/Admin.php:329
+msgid "Verify what the listener did in the connected system before retrying."
+msgstr "Tarkista ennen uudelleenyritystä, mitä kuuntelija teki liitetyssä järjestelmässä."
+
+#. translators: %s: UTC date and time.
+#: src/Webhooks/Admin.php:342
+#, php-format
+msgid "The stopped attempt may still finish. Retry is available no earlier than %s UTC."
+msgstr "Keskeytynyt yritys saattaa vielä valmistua. Voit yrittää uudelleen aikaisintaan %s UTC."
+
+#: src/Webhooks/Admin.php:366
+msgid "Webhook settings saved."
+msgstr "Webhook-asetukset tallennettiin."
+
+#: src/Webhooks/Admin.php:367
+msgid "Could not save the webhook settings."
+msgstr "Webhook-asetusten tallennus epäonnistui."
+
+#: src/Webhooks/Admin.php:368
+msgid "Enter a valid Lahjoitin signing secret."
+msgstr "Anna kelvollinen Lahjoittimen allekirjoitussalaisuus."
+
+#: src/Webhooks/Admin.php:369
+msgid "Check the campaign list, event types and retention days."
+msgstr "Tarkista kampanjalista, tapahtumatyypit ja säilytysaika."
+
+#: src/Webhooks/Admin.php:370
+msgid "Webhook listeners queued."
+msgstr "Kuuntelijatyöt lisättiin jonoon."
+
+#: src/Webhooks/Admin.php:371
+msgid "No listener work could be queued. Check whether the event status has changed, the review hold is still active, or an earlier result is waiting to be saved."
+msgstr "Kuuntelijatöiden lisääminen jonoon epäonnistui. Tarkista, onko tapahtuman tila muuttunut, onko tarkistuksen odotusaika vielä voimassa tai odottaako aiempi tulos tallennusta."
+
+#: src/Webhooks/Admin.php:379
+msgid "Webhook storage could not open a writable MySQL or MariaDB connection for its tables. Check the WordPress database configuration."
+msgstr "Webhook-moduuli ei saanut tauluilleen kirjoitusyhteyttä MySQL- tai MariaDB-tietokantaan. Tarkista WordPressin tietokanta-asetukset."
+
+#: src/Webhooks/Admin.php:382
+msgid "Action Scheduler is unavailable. Webhook jobs will wait until it is active."
+msgstr "Action Scheduler ei ole käytettävissä. Webhook-työt odottavat, kunnes se on käytössä."
+
+#: src/Webhooks/Admin.php:384
+msgid "Webhook jobs are overdue. Check the site scheduler."
+msgstr "Osa webhook-töistä on myöhässä. Tarkista sivuston ajastus."
+
+#: src/Webhooks/Admin.php:387
+msgid "Some webhook event bodies are past their retention limit and still await cleanup."
+msgstr "Joidenkin webhook-tapahtumien runkojen säilytysaika on päättynyt, ja rungot odottavat edelleen poistoa."
+
+#: src/Webhooks/Admin.php:391
+msgid "Some recent webhook events have failed listeners."
+msgstr "Joidenkin viimeaikaisten webhook-tapahtumien kuuntelijatyöt ovat epäonnistuneet."
+
+#: src/Webhooks/Admin.php:394
+msgid "Some recent webhook events are waiting for listeners."
+msgstr "Osa viimeaikaisista webhook-tapahtumista odottaa kuuntelijoita."
+
+#: src/Webhooks/Admin.php:397
+msgid "Some webhook listeners stopped without a confirmed outcome. Verify the outcome before retrying."
+msgstr "Osa webhook-kuuntelijoista keskeytyi, eikä töiden lopputulosta ole vahvistettu. Tarkista lopputulos ennen uudelleenyritystä."
+
+#: src/Webhooks/Admin.php:414
+msgid "PHP constant"
+msgstr "PHP-vakio"
+
+#: src/Webhooks/Admin.php:415
+msgid "environment variable"
+msgstr "ympäristömuuttuja"
+
+#: src/Webhooks/Admin.php:416
+msgid "WordPress settings"
+msgstr "WordPressin asetukset"
+
+#: src/Webhooks/Admin.php:423
+msgid "Queued"
+msgstr "Jonossa"
+
+#: src/Webhooks/Admin.php:424
+msgid "Done"
+msgstr "Valmis"
+
+#: src/Webhooks/Admin.php:425
+msgid "Failed"
+msgstr "Epäonnistunut"
+
+#: src/Webhooks/Admin.php:426
+msgid "Waiting for listeners"
+msgstr "Odottaa kuuntelijoita"
+
+#: src/Webhooks/Admin.php:427
+msgid "Needs review"
+msgstr "Tarkistettava"
+
+#: src/Webhooks/Admin.php:428
+msgid "Ignored"
+msgstr "Ohitettu"
+
+#: src/Webhooks/Admin.php:476
+msgid "You cannot manage webhook settings."
+msgstr "Sinulla ei ole oikeutta hallita webhook-asetuksia."
+
+#: src/Webhooks/Receiver.php:78
+msgid "Webhook receiver is not configured."
+msgstr "Webhook-vastaanottimen asetuksia ei ole määritetty."
+
+#: src/Webhooks/Receiver.php:83
+msgid "Webhook body is too large."
+msgstr "Webhook-pyynnön runko on liian suuri."
+
+#: src/Webhooks/Receiver.php:94
+msgid "Invalid webhook signature."
+msgstr "Webhookin allekirjoitus on virheellinen."
+
+#: src/Webhooks/Receiver.php:103
+msgid "Invalid webhook event."
+msgstr "Webhook-tapahtuma on virheellinen."
+
+#: src/Webhooks/Receiver.php:107
+msgid "Webhook organization does not match."
+msgstr "Webhookin organisaatio ei vastaa vastaanottimen asetusta."
+
+#: src/Webhooks/Receiver.php:118
+msgid "Webhook acceptance check failed."
+msgstr "Webhookin hyväksyntätarkistus epäonnistui."
+
+#: src/Webhooks/Receiver.php:124
+msgid "Webhook event could not be stored."
+msgstr "Webhook-tapahtuman tallennus epäonnistui."
+
 #~ msgid "Donation provider"
 #~ msgstr "Lahjoitusmaksuntarjoaja"

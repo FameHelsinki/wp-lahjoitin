@@ -42,6 +42,7 @@
         "psr-4": {"Fame\\WordPress\\Lahjoitukset\\Tests\\": "tests/"}
     },
 	"require": {
-		"psr/container": "^2.0"
+		"psr/container": "^2.0",
+		"woocommerce/action-scheduler": "^3.9.3"
 	}
 }
