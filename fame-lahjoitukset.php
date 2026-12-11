@@ -36,6 +36,7 @@ if (!file_exists(LAHJOITUKSET_PLUGIN_PATH . 'vendor/autoload.php')) {
 }
 
 require_once LAHJOITUKSET_PLUGIN_PATH . 'vendor/autoload.php';
+require_once LAHJOITUKSET_PLUGIN_PATH . 'src/Webhooks/functions.php';
 
 new Plugin();
 

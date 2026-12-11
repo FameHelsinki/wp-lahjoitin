@@ -9,6 +9,7 @@ use Fame\WordPress\Lahjoitukset\Attributes\Filter;
 use Fame\WordPress\Lahjoitukset\Settings\CheckboxField;
 use Fame\WordPress\Lahjoitukset\Settings\TextField;
 use Fame\WordPress\Lahjoitukset\Settings\Section;
+use Fame\WordPress\Lahjoitukset\Webhooks\Admin as WebhookAdmin;
 
 /**
  * Settings component.
@@ -28,6 +29,7 @@ class Settings implements ComponentInterface
     public const string STAGING_URL = 'https://api.staging.lahjoitin.fi';
 
     private Section $settings;
+    private ?WebhookAdmin $webhookAdmin = null;
 
     /**
      * Constructs a new instance.
@@ -37,6 +39,11 @@ class Settings implements ComponentInterface
         $this->settings
             ->addField(new TextField('slug'))
             ->addField(new CheckboxField('use_staging', ''));
+    }
+
+    public function setWebhookAdmin(WebhookAdmin $admin): void
+    {
+        $this->webhookAdmin = $admin;
     }
 
     /**
@@ -62,15 +69,43 @@ class Settings implements ComponentInterface
             __('Lahjoitukset', 'fame_lahjoitukset'),
             'manage_options',
             self::MENU_SLUG,
-            function () { ?>
+            [$this, 'renderSettings']
+        );
+    }
+
+    public function renderSettings(): void
+    {
+        $webhooks = $this->webhookAdmin !== null && ($_GET['tab'] ?? '') === 'webhooks';
+        ?>
+        <div class="wrap">
+            <h1><?php esc_html_e('Lahjoitukset', 'fame_lahjoitukset'); ?></h1>
+            <?php if ($this->webhookAdmin !== null) : ?>
+                <nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e('Lahjoitin settings', 'fame_lahjoitukset'); ?>">
+                    <a class="nav-tab<?php echo $webhooks ? '' : ' nav-tab-active'; ?>"
+                        <?php if (!$webhooks) : ?>aria-current="page"<?php endif; ?>
+                        href="<?php echo esc_url(admin_url('options-general.php?page=' . self::MENU_SLUG)); ?>">
+                        <?php esc_html_e('General', 'fame_lahjoitukset'); ?>
+                    </a>
+                    <a class="nav-tab<?php echo $webhooks ? ' nav-tab-active' : ''; ?>"
+                        <?php if ($webhooks) : ?>aria-current="page"<?php endif; ?>
+                        href="<?php echo esc_url(WebhookAdmin::url()); ?>">
+                        <?php esc_html_e('Webhooks', 'fame_lahjoitukset'); ?>
+                    </a>
+                </nav>
+            <?php endif; ?>
+            <?php if ($webhooks) : ?>
+                <?php $this->webhookAdmin->render(); ?>
+            <?php else : ?>
                 <form method="post" action="options.php">
-                    <?php settings_fields($this->settings->sectionId);
+                    <?php
+                    settings_fields($this->settings->sectionId);
                     do_settings_sections(self::MENU_SLUG);
                     submit_button();
                     ?>
                 </form>
-            <?php }
-        );
+            <?php endif; ?>
+        </div>
+        <?php
     }
 
     /**
