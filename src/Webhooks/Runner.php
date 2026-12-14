@@ -185,8 +185,15 @@ final class Runner
         if (!$this->store->hasStorage()) {
             return;
         }
-        if (!$this->store->install() || !$this->store->cleanup($this->config->logDays())) {
+        if (!$this->store->install()) {
             self::log('payload_expiry_failed');
+            return;
+        }
+        if (!$this->store->cleanup()) {
+            self::log('payload_expiry_failed');
+        }
+        if (!$this->store->pruneLog($this->config->logDays())) {
+            self::log('log_cleanup_failed');
         }
     }
 

@@ -613,6 +613,132 @@ final class WebhooksTest extends WP_UnitTestCase
         self::assertFalse(as_has_scheduled_action(Runner::REPAIR, [], Runner::GROUP));
     }
 
+    public function testLogCleanupFailureIsLoggedWithoutBlockingPayloadExpiry(): void
+    {
+        $this->receiver->register();
+        $this->registry->listen('*', 'crm.sync', static function (): void {});
+        self::assertSame(202, $this->deliver($this->body('cleanup-log-failure', [
+            'donor' => ['email' => self::DONOR_EMAIL],
+        ]))->get_status());
+        $rowId = $this->store->recentEvents()[0]['id'];
+        $this->setOldReceiptTime($rowId);
+        $this->options[Config::LOG_DAYS] = (string) Config::MIN_LOG_DAYS;
+
+        $logFile = tempnam(sys_get_temp_dir(), 'lahjoitin-cleanup-');
+        self::assertIsString($logFile);
+        $previousLog = ini_get('error_log');
+        try {
+            self::assertNotFalse(ini_set('error_log', $logFile));
+            $this->withQueryFailure(
+                static fn (string $sql): bool => str_starts_with($sql, 'DELETE events, jobs'),
+                fn () => $this->runner->cleanup(),
+            );
+            $log = file_get_contents($logFile);
+            self::assertIsString($log);
+        } finally {
+            ini_set('error_log', (string) $previousLog);
+            unlink($logFile);
+        }
+
+        self::assertSame(1, substr_count($log, 'Lahjoitin Webhooks: log_cleanup_failed'));
+        self::assertStringNotContainsString('payload_expiry_failed', $log);
+        self::assertNull($this->storedPayload($rowId));
+        self::assertSame(['cleanup-log-failure'], array_column($this->store->recentEvents(), 'event_id'));
+
+        $this->runner->cleanup();
+        self::assertSame([], $this->store->recentEvents());
+    }
+
+    /** @return array<string, array{string, int}> */
+    public static function uninstallSchedulerFailures(): array
+    {
+        return [
+            'temporary group lookup failure' => ['list', 0],
+            'temporary action lookup failure' => ['read', 0],
+            'temporary action deletion failure' => ['delete', 0],
+            'persistent group lookup failure leaves both actions' => ['list', 2],
+            'one undeletable action leaves only that action' => ['delete', 1],
+        ];
+    }
+
+    /** @dataProvider uninstallSchedulerFailures */
+    public function testUninstallRecoversOrReportsRemainingActions(string $operation, int $remainingCount): void
+    {
+        global $wpdb;
+        $this->loadScheduler();
+        // Other tests leave cancelled actions in the group. Start with this test's actions only.
+        $this->deleteScheduledWebhookActions();
+        $logFile = tempnam(sys_get_temp_dir(), 'lahjoitin-uninstall-');
+        self::assertIsString($logFile);
+        $previousLog = ini_get('error_log');
+        $previousSuppression = $wpdb->suppress_errors();
+        try {
+            self::assertNotFalse(ini_set('error_log', $logFile));
+            self::assertSame(1, $wpdb->insert($wpdb->options, [
+                'option_name' => Config::SECRET,
+                'option_value' => self::SECRET,
+                'autoload' => 'off',
+            ]));
+            $first = as_schedule_single_action(time() + HOUR_IN_SECONDS, Runner::RECORD, [1, 'crm.sync', 'first'], Runner::GROUP);
+            $second = as_schedule_single_action(time() + 2 * HOUR_IN_SECONDS, Runner::RECORD, [2, 'crm.sync', 'second'], Runner::GROUP);
+            self::assertGreaterThan(0, $first);
+            self::assertGreaterThan(0, $second);
+            if ($remainingCount === 1) {
+                // A stuck action at the front must not hide the next page of this group.
+                for ($i = 2; $i <= 100; ++$i) {
+                    as_schedule_single_action(time() + HOUR_IN_SECONDS, Runner::RECORD, [$i, 'crm.sync', 'page'], Runner::GROUP);
+                }
+                self::assertCount(101, as_get_scheduled_actions(['group' => Runner::GROUP, 'per_page' => -1], 'ids'));
+            }
+
+            // Uninstall drops the real tables, not the core suite's temporary ones.
+            remove_filter('query', [$this, '_drop_temporary_tables']);
+            if (!defined('WP_UNINSTALL_PLUGIN')) {
+                define('WP_UNINSTALL_PLUGIN', 'fame-lahjoitukset/fame-lahjoitukset.php');
+            }
+            $actionsTable = $wpdb->prefix . 'actionscheduler_actions';
+            $matches = match ($operation) {
+                'list' => static fn (string $sql): bool => str_starts_with($sql, 'SELECT a.action_id FROM ' . $actionsTable . ' ')
+                    && str_contains($sql, Runner::GROUP),
+                'read' => static fn (string $sql): bool => str_starts_with($sql, 'SELECT a.*, g.slug')
+                    && str_ends_with($sql, 'WHERE a.action_id=' . $first),
+                'delete' => static fn (string $sql): bool => str_starts_with($sql, 'DELETE FROM `' . $actionsTable . '`')
+                    && preg_match('/`action_id` = ' . $first . '\b/', $sql) === 1,
+            };
+            // A finite fault budget also prevents an unbounded retry regression from hanging the suite.
+            $this->withQueryFailure(
+                $matches,
+                static function (): void {
+                    include dirname(__DIR__, 2) . '/uninstall.php';
+                },
+                $remainingCount === 0 ? 1 : 10,
+            );
+
+            $log = file_get_contents($logFile);
+            self::assertIsString($log);
+            self::assertSame($remainingCount === 0 ? 0 : 1, substr_count($log, 'Lahjoitin Webhooks: scheduled_action_delete_failed'));
+            self::assertFalse($this->store->hasStorage());
+            self::assertNull($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->prefix . 'fame_lahjoitukset_webhooks_events')));
+            self::assertNull($wpdb->get_var($wpdb->prepare(
+                'SELECT option_value FROM %i WHERE option_name = %s',
+                $wpdb->options,
+                Config::SECRET,
+            )));
+            self::assertEqualsCanonicalizing(
+                array_slice([$first, $second], 0, $remainingCount),
+                array_map('intval', as_get_scheduled_actions(['group' => Runner::GROUP, 'per_page' => -1], 'ids')),
+            );
+        } finally {
+            $wpdb->suppress_errors($previousSuppression);
+            ini_set('error_log', (string) $previousLog);
+            unlink($logFile);
+            // Dropping the tables committed the setup. Commit its removal too,
+            // before tear_down() rolls back the open transaction.
+            $wpdb->delete($wpdb->options, ['option_name' => Config::SECRET]);
+            $this->deleteScheduledWebhookActions();
+        }
+    }
+
     public function testRestExceptionMatchesOnlyTheWebhookPostRoute(): void
     {
         self::assertTrue(is_webhook_request(new WP_REST_Request('POST', self::ROUTE)));
@@ -1354,7 +1480,7 @@ final class WebhooksTest extends WP_UnitTestCase
             if (!$competed && self::isFailureNoticeInsert($sql)) {
                 $competed = true;
                 // The first cleanup holds the job lock as it prepares to enqueue the notice.
-                $competingStore->cleanup(90);
+                $competingStore->cleanup();
             }
             return $sql;
         };
@@ -1410,7 +1536,7 @@ final class WebhooksTest extends WP_UnitTestCase
             static function (string $sql) use (&$noticeInserts): bool {
                 return self::isFailureNoticeInsert($sql) && ++$noticeInserts === 2;
             },
-            fn (): bool => $this->store->cleanup(90),
+            fn (): bool => $this->store->cleanup(),
         ));
         self::assertSame(2, $noticeInserts);
         self::assertSame([], $this->store->pendingFailureNotices());
@@ -1581,6 +1707,14 @@ final class WebhooksTest extends WP_UnitTestCase
         } finally {
             ob_end_clean();
         }
+    }
+
+    private function deleteScheduledWebhookActions(): void
+    {
+        foreach (as_get_scheduled_actions(['group' => Runner::GROUP, 'per_page' => -1], 'ids') as $id) {
+            \ActionScheduler::store()->delete_action((int) $id);
+        }
+        self::commit_transaction();
     }
 
     private function loadScheduler(): void

@@ -1231,8 +1231,8 @@ msgid "Enter a valid Lahjoitin signing secret."
 msgstr "Ange en giltig signeringshemlighet för Lahjoitin."
 
 #: src/Webhooks/Admin.php:369
-msgid "Check the campaign list, event types and retention days."
-msgstr "Kontrollera kampanjlistan, händelsetyperna och antalet dagar som loggen sparas."
+msgid "Check the event types and retention days."
+msgstr "Kontrollera händelsetyperna och antalet dagar som loggen sparas."
 
 #: src/Webhooks/Admin.php:370
 msgid "Webhook listeners queued."

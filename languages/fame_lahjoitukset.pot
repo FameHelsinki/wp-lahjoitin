@@ -441,7 +441,7 @@ msgid "Enter a valid Lahjoitin signing secret."
 msgstr ""
 
 #: src/Webhooks/Admin.php:369
-msgid "Check the campaign list, event types and retention days."
+msgid "Check the event types and retention days."
 msgstr ""
 
 #: src/Webhooks/Admin.php:370

@@ -366,7 +366,7 @@ final class Admin
             'saved' => __('Webhook settings saved.', 'fame_lahjoitukset'),
             'save-failed' => __('Could not save the webhook settings.', 'fame_lahjoitukset'),
             'invalid-secret' => __('Enter a valid Lahjoitin signing secret.', 'fame_lahjoitukset'),
-            'invalid-settings' => __('Check the campaign list, event types and retention days.', 'fame_lahjoitukset'),
+            'invalid-settings' => __('Check the event types and retention days.', 'fame_lahjoitukset'),
             'retried' => __('Webhook listeners queued.', 'fame_lahjoitukset'),
             'retry-unavailable' => __('No listener work could be queued. Check whether the event status has changed, the review hold is still active, or an earlier result is waiting to be saved.', 'fame_lahjoitukset'),
             default => '',

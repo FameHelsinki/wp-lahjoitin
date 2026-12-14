@@ -1230,8 +1230,8 @@ msgid "Enter a valid Lahjoitin signing secret."
 msgstr "Anna kelvollinen Lahjoittimen allekirjoitussalaisuus."
 
 #: src/Webhooks/Admin.php:369
-msgid "Check the campaign list, event types and retention days."
-msgstr "Tarkista kampanjalista, tapahtumatyypit ja säilytysaika."
+msgid "Check the event types and retention days."
+msgstr "Tarkista tapahtumatyypit ja säilytysaika."
 
 #: src/Webhooks/Admin.php:370
 msgid "Webhook listeners queued."

@@ -759,31 +759,39 @@ final class Store
         }) === true;
     }
 
-    public function cleanup(int $days): bool
+    public function cleanup(): bool
     {
         $cutoff = self::payloadCutoff();
         $cleared = $this->clearPayloadsWithoutExpiringJobs($cutoff);
         $expired = $this->expirePayloads($cutoff);
 
-        $this->withoutErrors(function () use ($days): void {
-            $this->db->query($this->db->prepare(
+        return $cleared && $expired;
+    }
+
+    /**
+     * Delete event metadata past the configured log retention.
+     */
+    public function pruneLog(int $days): bool
+    {
+        return $this->withoutErrors(function () use ($days): bool {
+            $events = $this->db->query($this->db->prepare(
                 'DELETE events, jobs FROM %i AS events
                 LEFT JOIN %i AS jobs ON jobs.event_row_id = events.id
                 WHERE events.received_at <= %s',
                 $this->eventsTable(),
                 $this->jobsTable(),
                 gmdate('Y-m-d H:i:s', time() - max(Config::MIN_LOG_DAYS, $days) * DAY_IN_SECONDS),
-            ));
-            $this->db->query($this->db->prepare(
+            )) !== false;
+            $notices = $this->db->query($this->db->prepare(
                 'DELETE notices FROM %i AS notices
                 LEFT JOIN %i AS events ON events.id = notices.event_row_id
                 WHERE events.id IS NULL',
                 $this->noticesTable(),
                 $this->eventsTable(),
-            ));
-        });
+            )) !== false;
 
-        return $cleared && $expired;
+            return $events && $notices;
+        });
     }
 
     private function clearPayloadsWithoutExpiringJobs(string $cutoff): bool

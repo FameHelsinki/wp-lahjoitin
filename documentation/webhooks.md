@@ -108,8 +108,8 @@ When every job for an event completes successfully, WordPress clears the event b
 
 Disabling the module pauses listener processing and failure notifications. WordPress still saves known outcomes of earlier attempts. Cleanup marks expired queued or claimed jobs as failed with `payload_expired` and queues their metadata notifications. A listener already running can still record its result. Once the receiver is enabled, repair delivers queued notifications while the corresponding event metadata is still retained. A worker claims each notification before calling the hook. If the worker stops between these steps, the hook may be missed and the result remains in the event log.
 
-The Webhooks page warns if an expired body remains after one daily cleanup interval plus two hours, or if a completed event still has a body. A failure to expire event bodies logs the fixed code `payload_expiry_failed`. Cleanup of bodies that have no pending or claimed jobs commits separately from the transaction that expires jobs and queues their notifications.
+The Webhooks page warns if an expired body remains after one daily cleanup interval plus two hours, or if a completed event still has a body. A failure to expire event bodies logs the fixed code `payload_expiry_failed`. A failure to delete event log rows past their retention logs `log_cleanup_failed`. Cleanup of bodies that have no pending or claimed jobs commits separately from the transaction that expires jobs and queues their notifications.
 
-Uninstall deletes the module's tables, options and scheduled actions.
+Uninstall deletes the module's tables and options, then removes its scheduled actions. If WordPress cannot verify that the scheduler group is empty after retrying, it logs `scheduled_action_delete_failed`. Check the `fame-lahjoitukset-webhooks` group in Action Scheduler for remaining actions.
 
 When replacing an existing site-specific receiver, prefer changing the URL of its existing Dashboard webhook once the new receiver and secret are configured. Account for requests already in flight and processed events before switching. Test the switch in staging first.
