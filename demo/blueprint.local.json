@@ -16,6 +16,16 @@
 	"login": true,
 	"steps": [
 		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "wordpress.org/themes",
+				"slug": "ipsum"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
 			"step": "activatePlugin",
 			"pluginPath": "fame-lahjoitukset/fame-lahjoitukset.php"
 		},
