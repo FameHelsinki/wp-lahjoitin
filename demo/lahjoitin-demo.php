@@ -252,8 +252,8 @@ function lahjoitin_demo_install(): void
 /**
  * Read page content, pointing {{img:file}} placeholders at the theme's images.
  *
- * Twenty Twenty-Five ships public domain photos for its patterns, so the demo
- * can use them without uploading anything.
+ * Ipsum, which the blueprint installs and activates, ships CC0 images for its
+ * patterns, so the demo can use them without uploading anything.
  */
 function lahjoitin_demo_content(string $file): string
 {
