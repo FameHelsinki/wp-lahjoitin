@@ -29,11 +29,13 @@ Campaign identifiers can be entered directly in WordPress. Creating a campaign i
 
 ## Event contract and delivery
 
-The [backend's webhook documentation](https://github.com/FameHelsinki/lahjoitukset-backend/blob/main/documentation/webhooks.md) defines the signed JSON envelope and the fields for each event type. The receiver accepts valid version 1 envelopes, including new event types using the same envelope. A listener should validate the fields it uses.
+Each signed JSON event includes `version` (currently `1`), `id`, `type`, `organization.slug` and a `data` object. The receiver accepts new event types using the same format. Listeners should validate the fields they use.
 
-- `recurring_donation.updated` and `recurring_donation.cancelled` currently omit `data.campaign`. A receiver without campaign restrictions can process them.
-- `recurring_donation.charged` means the provider accepted a charge. For MobilePay this can be the creation of a charge that is captured later.
-- Delivery order is not guaranteed. Use the signed envelope's event ID as the idempotency key for an individual event.
+- `donation.completed` signals a successful one-time donation or membership payment.
+- `recurring_donation.started` signals a confirmed recurring agreement. `recurring_donation.charged` means the provider accepted an individual charge. MobilePay may collect the payment later.
+- `recurring_donation.updated` signals a change to the amount or charge day. `recurring_donation.cancelled` signals cancellation. Both omit `data.campaign`, so campaign-filtered receivers skip them.
+
+Events can arrive out of order. Use the event ID to recognize repeat deliveries.
 
 | HTTP result | Meaning | Backend retries |
 | --- | --- | --- |
