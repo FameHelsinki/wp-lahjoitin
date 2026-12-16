@@ -6,7 +6,7 @@ import ContactInputControl, {
 } from './ContactInputControl.tsx'
 import { RichText } from '@wordpress/block-editor'
 import { __ } from '@wordpress/i18n'
-import { localizedDefault } from '../common/localized-default.ts'
+import { editableValue } from '../common/localized-default.ts'
 
 type ContactInput = Omit<ContactInputProps, 'setAttributes' | 'attributes'>
 type ContactInputContent = Omit<ContactInputContentProps, 'attributes'>
@@ -41,14 +41,14 @@ const ContactInputGroup: FC<Props> = ({ name, controls, attributes, setAttribute
 			onChange={help => setAttributes({ [`${name}_help`]: help })}
 			value={
 				name === 'city_postal_code'
-					? localizedDefault(
-							attributes[`${name}_help`],
-							'City',
-							__('City', 'fame_lahjoitukset')
-						)
+					? editableValue(attributes[`${name}_help`], 'City')
 					: attributes[`${name}_help`]
 			}
-			placeholder={__('Help text', 'fame_lahjoitukset')}
+			placeholder={
+				name === 'city_postal_code'
+					? __('City', 'fame_lahjoitukset')
+					: __('Help text', 'fame_lahjoitukset')
+			}
 		/>
 	</div>
 )

@@ -25,7 +25,7 @@ import {
 	useCurrentDonationType,
 	useEnabledDonationTypes,
 } from '../common/donation-type.ts'
-import { localizedDefault } from '../common/localized-default.ts'
+import { editableValue, localizedDefault } from '../common/localized-default.ts'
 import { captionStrings } from '../common/strings.ts'
 
 export type FlatProvider = Provider & { type: string }
@@ -57,6 +57,7 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps<
 		'Payment provider',
 		translatedLegend
 	)
+	const editableLegend = editableValue(savedLegend, 'Provider type', 'Payment provider')
 
 	const donationTypes = useEnabledDonationTypes(clientId)
 	const currentType = useCurrentDonationType(clientId)
@@ -214,7 +215,8 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps<
 					/>
 					<TextControl
 						label={strings.captionLabel}
-						value={legend}
+						placeholder={translatedLegend}
+						value={editableLegend}
 						disabled={legendNeverRendered}
 						onChange={value => setAttributes({ legend: value })}
 						help={strings.captionHelp}
@@ -302,7 +304,7 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps<
 									aria-label={strings.captionLabel}
 									placeholder={translatedLegend}
 									allowedFormats={[]}
-									value={legend}
+									value={editableLegend}
 									onChange={le => setAttributes({ legend: le })}
 									style={{
 										textAlign: legendAlign as CSSProperties['textAlign'],
