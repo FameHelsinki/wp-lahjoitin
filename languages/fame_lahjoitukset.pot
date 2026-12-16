@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T07:58:08+00:00\n"
+"POT-Creation-Date: 2026-12-16T09:14:03+00:00\n"
 "Project-Id-Version: Lahjoitin 1.x\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-lahjoitin\n"
 "X-Domain: fame_lahjoitukset\n"
@@ -103,7 +103,6 @@ msgstr ""
 
 #: build/Blocks/donation-campaigns/render.php:41
 #: src/Blocks/donation-campaigns/render.php:41
-#: src/Webhooks/Admin.php:274
 #: build/Blocks/donation-campaigns/index.js:1
 msgid "Campaign"
 msgstr ""
@@ -260,292 +259,205 @@ msgstr ""
 msgid "Could not rename the extracted plugin folder."
 msgstr ""
 
-#: src/Webhooks/Admin.php:103
+#: src/Webhooks/Admin.php:85
 msgid "Webhook status"
 msgstr ""
 
-#: src/Webhooks/Admin.php:105
+#: src/Webhooks/Admin.php:87
 msgid "Endpoint URL"
 msgstr ""
 
-#: src/Webhooks/Admin.php:109
+#: src/Webhooks/Admin.php:91
 msgid "Copied"
 msgstr ""
 
-#: src/Webhooks/Admin.php:110
+#: src/Webhooks/Admin.php:92
 msgid "Copy URL"
 msgstr ""
 
-#: src/Webhooks/Admin.php:115
+#: src/Webhooks/Admin.php:97
 msgid "Organization slug"
 msgstr ""
 
-#: src/Webhooks/Admin.php:116
+#: src/Webhooks/Admin.php:98
 msgid "Not configured"
 msgstr ""
 
-#: src/Webhooks/Admin.php:117
+#: src/Webhooks/Admin.php:99
 #: build/Blocks/donation-providers/index.js:1
 msgid "General settings"
 msgstr ""
 
-#: src/Webhooks/Admin.php:119
+#: src/Webhooks/Admin.php:101
 msgid "Signing secret"
 msgstr ""
 
-#: src/Webhooks/Admin.php:123
+#: src/Webhooks/Admin.php:105
 msgid "Configured"
 msgstr ""
 
-#: src/Webhooks/Admin.php:124
+#: src/Webhooks/Admin.php:106
 msgid "Missing or invalid"
 msgstr ""
 
-#: src/Webhooks/Admin.php:128
+#: src/Webhooks/Admin.php:110
 msgid "Registered listeners"
 msgstr ""
 
-#: src/Webhooks/Admin.php:131
-msgid "No listeners registered."
+#: src/Webhooks/Admin.php:113
+msgid "Listeners are loaded when the webhook receiver is enabled."
 msgstr ""
 
-#: src/Webhooks/Admin.php:168
+#: src/Webhooks/Admin.php:115
+msgid "Listener registration failed. Check for duplicate or invalid listener names and invalid event types."
+msgstr ""
+
+#: src/Webhooks/Admin.php:117
+msgid "No listeners registered. Listeners are provided by other plugins or custom code on this site."
+msgstr ""
+
+#: src/Webhooks/Admin.php:154
 msgid "Webhook settings"
 msgstr ""
 
-#: src/Webhooks/Admin.php:176
+#: src/Webhooks/Admin.php:162
 msgid "Enable webhook receiver"
 msgstr ""
 
-#: src/Webhooks/Admin.php:182
+#: src/Webhooks/Admin.php:168
 msgid "New signing secret"
 msgstr ""
 
-#: src/Webhooks/Admin.php:185
+#: src/Webhooks/Admin.php:171
 msgid "Leave blank to keep the current secret."
 msgstr ""
 
-#: src/Webhooks/Admin.php:189
+#: src/Webhooks/Admin.php:175
 #: build/Blocks/donation-campaigns/index.js:1
 msgid "Campaigns"
 msgstr ""
 
-#: src/Webhooks/Admin.php:192
+#: src/Webhooks/Admin.php:178
 msgid "Enter campaign identifiers separated by commas. With no campaigns selected and the next setting off, all campaigns are accepted."
 msgstr ""
 
-#: src/Webhooks/Admin.php:196
+#: src/Webhooks/Admin.php:182
 msgid "Include donations without a campaign"
 msgstr ""
 
-#: src/Webhooks/Admin.php:199
+#: src/Webhooks/Admin.php:185
 msgid "Leave the campaign list empty and select this option to accept only events explicitly marked as having no campaign."
 msgstr ""
 
-#: src/Webhooks/Admin.php:203
-msgid "Event types"
-msgstr ""
-
-#: src/Webhooks/Admin.php:206
-msgid "Enter types separated by commas. Leave blank to accept all types."
-msgstr ""
-
-#: src/Webhooks/Admin.php:210
-msgid "Event log retention (days)"
-msgstr ""
-
-#. translators: %d: minimum number of days to retain event metadata.
-#: src/Webhooks/Admin.php:215
-#, php-format
-msgid "Keep event metadata for at least %d days to recognize webhook redeliveries."
-msgstr ""
-
 #. translators: %s: source of the webhook setting.
-#: src/Webhooks/Admin.php:247
+#: src/Webhooks/Admin.php:214
 #, php-format
 msgid "Managed by %s."
 msgstr ""
 
-#: src/Webhooks/Admin.php:264
+#: src/Webhooks/Admin.php:231
 msgid "Recent webhook events"
 msgstr ""
 
-#: src/Webhooks/Admin.php:266
+#: src/Webhooks/Admin.php:233
 msgid "No webhook events recorded."
 msgstr ""
 
-#: src/Webhooks/Admin.php:271
+#: src/Webhooks/Admin.php:238
 msgid "Received (UTC)"
 msgstr ""
 
-#: src/Webhooks/Admin.php:272
+#: src/Webhooks/Admin.php:239
 msgid "Event ID"
 msgstr ""
 
-#: src/Webhooks/Admin.php:273
+#: src/Webhooks/Admin.php:240
 msgid "Type"
 msgstr ""
 
-#: src/Webhooks/Admin.php:275
+#: src/Webhooks/Admin.php:241
 msgid "Status"
 msgstr ""
 
-#: src/Webhooks/Admin.php:276
-msgid "Actions"
-msgstr ""
-
-#: src/Webhooks/Admin.php:291
-msgid "View jobs"
-msgstr ""
-
-#: src/Webhooks/Admin.php:306
-msgid "Queue listeners"
-msgstr ""
-
-#: src/Webhooks/Admin.php:307
-msgid "Retry after verifying outcome"
-msgstr ""
-
-#: src/Webhooks/Admin.php:308
-msgid "Retry failed listeners"
-msgstr ""
-
-#: src/Webhooks/Admin.php:318
-msgid "Verify the listener’s outcome in the connected system. The retry window has expired."
-msgstr ""
-
-#: src/Webhooks/Admin.php:320
-msgid "The event body is no longer available."
-msgstr ""
-
-#: src/Webhooks/Admin.php:329
-msgid "Verify what the listener did in the connected system before retrying."
-msgstr ""
-
-#. translators: %s: UTC date and time.
-#: src/Webhooks/Admin.php:342
-#, php-format
-msgid "The stopped attempt may still finish. Retry is available no earlier than %s UTC."
-msgstr ""
-
-#: src/Webhooks/Admin.php:366
+#: src/Webhooks/Admin.php:262
 msgid "Webhook settings saved."
 msgstr ""
 
-#: src/Webhooks/Admin.php:367
+#: src/Webhooks/Admin.php:263
 msgid "Could not save the webhook settings."
 msgstr ""
 
-#: src/Webhooks/Admin.php:368
+#: src/Webhooks/Admin.php:264
 msgid "Enter a valid Lahjoitin signing secret."
 msgstr ""
 
-#: src/Webhooks/Admin.php:369
-msgid "Check the event types and retention days."
-msgstr ""
-
-#: src/Webhooks/Admin.php:370
-msgid "Webhook listeners queued."
-msgstr ""
-
-#: src/Webhooks/Admin.php:371
-msgid "No listener work could be queued. Check whether the event status has changed, the review hold is still active, or an earlier result is waiting to be saved."
-msgstr ""
-
-#: src/Webhooks/Admin.php:379
-msgid "Webhook storage could not open a writable MySQL or MariaDB connection for its tables. Check the WordPress database configuration."
-msgstr ""
-
-#: src/Webhooks/Admin.php:382
-msgid "Action Scheduler is unavailable. Webhook jobs will wait until it is active."
-msgstr ""
-
-#: src/Webhooks/Admin.php:384
-msgid "Webhook jobs are overdue. Check the site scheduler."
-msgstr ""
-
-#: src/Webhooks/Admin.php:387
-msgid "Some webhook event bodies are past their retention limit and still await cleanup."
-msgstr ""
-
-#: src/Webhooks/Admin.php:391
-msgid "Some recent webhook events have failed listeners."
-msgstr ""
-
-#: src/Webhooks/Admin.php:394
-msgid "Some recent webhook events are waiting for listeners."
-msgstr ""
-
-#: src/Webhooks/Admin.php:397
-msgid "Some webhook listeners stopped without a confirmed outcome. Verify the outcome before retrying."
-msgstr ""
-
-#: src/Webhooks/Admin.php:414
+#: src/Webhooks/Admin.php:281
 msgid "PHP constant"
 msgstr ""
 
-#: src/Webhooks/Admin.php:415
+#: src/Webhooks/Admin.php:282
 msgid "environment variable"
 msgstr ""
 
-#: src/Webhooks/Admin.php:416
+#: src/Webhooks/Admin.php:283
 msgid "WordPress settings"
 msgstr ""
 
-#: src/Webhooks/Admin.php:423
-msgid "Queued"
-msgstr ""
-
-#: src/Webhooks/Admin.php:424
+#: src/Webhooks/Admin.php:290
 msgid "Done"
 msgstr ""
 
-#: src/Webhooks/Admin.php:425
+#: src/Webhooks/Admin.php:291
 msgid "Failed"
 msgstr ""
 
-#: src/Webhooks/Admin.php:426
-msgid "Waiting for listeners"
-msgstr ""
-
-#: src/Webhooks/Admin.php:427
-msgid "Needs review"
-msgstr ""
-
-#: src/Webhooks/Admin.php:428
+#: src/Webhooks/Admin.php:292
 msgid "Ignored"
 msgstr ""
 
-#: src/Webhooks/Admin.php:476
+#: src/Webhooks/Admin.php:293
+msgid "Pending"
+msgstr ""
+
+#: src/Webhooks/Admin.php:294
+msgid "Started (outcome unconfirmed)"
+msgstr ""
+
+#: src/Webhooks/Admin.php:326
 msgid "You cannot manage webhook settings."
 msgstr ""
 
-#: src/Webhooks/Receiver.php:78
+#: src/Webhooks/Receiver.php:74
 msgid "Webhook receiver is not configured."
 msgstr ""
 
-#: src/Webhooks/Receiver.php:83
+#: src/Webhooks/Receiver.php:79
 msgid "Webhook body is too large."
 msgstr ""
 
-#: src/Webhooks/Receiver.php:94
+#: src/Webhooks/Receiver.php:87
 msgid "Invalid webhook signature."
 msgstr ""
 
-#: src/Webhooks/Receiver.php:103
+#: src/Webhooks/Receiver.php:96
 msgid "Invalid webhook event."
 msgstr ""
 
-#: src/Webhooks/Receiver.php:107
+#: src/Webhooks/Receiver.php:100
 msgid "Webhook organization does not match."
 msgstr ""
 
-#: src/Webhooks/Receiver.php:118
-msgid "Webhook acceptance check failed."
+#: src/Webhooks/Receiver.php:113
+msgid "No webhook listeners are registered."
 msgstr ""
 
-#: src/Webhooks/Receiver.php:124
-msgid "Webhook event could not be stored."
+#: src/Webhooks/Receiver.php:119
+msgid "Could not record the webhook delivery."
+msgstr ""
+
+#: src/Webhooks/Receiver.php:103
+#: src/Webhooks/Receiver.php:157
+msgid "Webhook processing is incomplete."
 msgstr ""
 
 #: templates/error-reinstall.php:7

@@ -7,7 +7,7 @@ namespace Fame\WordPress\Lahjoitukset\Webhooks;
 use Fame\WordPress\Lahjoitukset\Settings;
 
 /**
- * Resolves webhook settings and applies the configured event type and campaign filters.
+ * Resolves webhook settings and filters events by campaign.
  */
 final class Config
 {
@@ -15,9 +15,6 @@ final class Config
     public const SECRET = 'fame_lahjoitukset_webhooks_secret';
     public const CAMPAIGNS = 'fame_lahjoitukset_webhooks_campaigns';
     public const INCLUDE_UNCAMPAIGNED = 'fame_lahjoitukset_webhooks_include_uncampaigned';
-    public const EVENT_TYPES = 'fame_lahjoitukset_webhooks_event_types';
-    public const LOG_DAYS = 'fame_lahjoitukset_webhooks_log_days';
-    public const MIN_LOG_DAYS = 3;
 
     public function __construct(private Settings $settings)
     {
@@ -50,24 +47,8 @@ final class Config
         return filter_var($this->value(self::INCLUDE_UNCAMPAIGNED, false), FILTER_VALIDATE_BOOLEAN);
     }
 
-    /** @return list<string> */
-    public function eventTypes(): array
-    {
-        return self::parseEventTypes($this->value(self::EVENT_TYPES, []));
-    }
-
-    public function logDays(): int
-    {
-        return self::parseDays($this->value(self::LOG_DAYS, 90));
-    }
-
     public function accepts(Event $event): bool
     {
-        $types = $this->eventTypes();
-        if ($types !== [] && !in_array($event->type(), $types, true)) {
-            return false;
-        }
-
         $campaigns = $this->campaigns();
         $includeUncampaigned = $this->includeUncampaigned();
         if ($campaigns === [] && !$includeUncampaigned) {
@@ -84,9 +65,6 @@ final class Config
 
     public function source(string $option): string
     {
-        if ($option === self::EVENT_TYPES) {
-            return 'option';
-        }
         $key = strtoupper($option);
         if (defined($key)) {
             return 'constant';
@@ -100,7 +78,7 @@ final class Config
     }
 
     /** @return list<string> */
-    public static function parseList(mixed $value): array
+    public static function parseCampaigns(mixed $value): array
     {
         if (is_string($value)) {
             $value = preg_split('/[,\r\n]+/', $value) ?: [];
@@ -111,21 +89,18 @@ final class Config
 
         $tokens = [];
         foreach ($value as $item) {
-            if (is_string($item) && trim($item) !== '') {
-                $tokens[] = trim($item);
+            $campaign = is_string($item) ? self::normalizeCampaign($item) : '';
+            if ($campaign !== '') {
+                $tokens[] = $campaign;
             }
         }
         return array_values(array_unique($tokens));
     }
 
-    /** @return list<string> */
-    public static function parseCampaigns(mixed $value): array
+    private static function normalizeCampaign(string $value): string
     {
-        return array_values(array_unique(array_map(self::normalizeCampaign(...), self::parseList($value))));
-    }
-
-    public static function normalizeCampaign(string $value): string
-    {
+        // Match JavaScript trim() in the form and backend, including non-breaking spaces and BOM.
+        $value = preg_replace('/\A[\p{Z}\x09-\x0D\x{FEFF}]+|[\p{Z}\x09-\x0D\x{FEFF}]+\z/u', '', $value) ?? $value;
         if (class_exists(\Normalizer::class)) {
             return \Normalizer::normalize($value, \Normalizer::FORM_C) ?: $value;
         }
@@ -136,20 +111,6 @@ final class Config
             "A\u{0308}" => 'Ä', "O\u{0308}" => 'Ö', "A\u{030A}" => 'Å',
             "\u{212A}" => 'K', "\u{212B}" => 'Å',
         ]);
-    }
-
-    /** @return list<string> */
-    public static function parseEventTypes(mixed $value): array
-    {
-        return self::parseList($value);
-    }
-
-    public static function parseDays(mixed $value): int
-    {
-        $days = filter_var($value, FILTER_VALIDATE_INT);
-        return $days !== false && $days > 0 && $days <= intdiv(PHP_INT_MAX, 86400)
-            ? max(self::MIN_LOG_DAYS, $days)
-            : 90;
     }
 
     private function value(string $option, mixed $default): mixed

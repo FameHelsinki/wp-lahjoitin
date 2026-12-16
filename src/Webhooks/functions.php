@@ -13,5 +13,8 @@ function is_webhook_request(?\WP_REST_Request $request = null): bool
     global $wp;
     $route = $request?->get_route() ?? $wp->query_vars['rest_route'] ?? null;
     $method = $request?->get_method() ?? $_SERVER['REQUEST_METHOD'] ?? null;
-    return $method === 'POST' && is_string($route) && strcasecmp(rtrim($route, '/'), Receiver::ROUTE) === 0;
+    $query = $request?->get_query_params() ?? $_GET;
+    $override = $request !== null ? $request->get_header('x-http-method-override') : ($_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] ?? null);
+    return $method === 'POST' && !isset($query['_method']) && $override === null
+        && is_string($route) && strcasecmp(rtrim($route, '/'), Receiver::ROUTE) === 0;
 }

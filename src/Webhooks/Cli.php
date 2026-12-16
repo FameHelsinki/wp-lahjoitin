@@ -7,7 +7,7 @@ namespace Fame\WordPress\Lahjoitukset\Webhooks;
 use WP_CLI;
 
 /**
- * Exposes webhook diagnostics, manual retries and signed test deliveries through WP-CLI.
+ * Shows receiver diagnostics and sends signed sample events through WP-CLI.
  */
 final class Cli
 {
@@ -15,7 +15,6 @@ final class Cli
         private readonly Config $config,
         private readonly Registry $registry,
         private readonly Store $store,
-        private readonly Runner $runner,
     ) {
     }
 
@@ -28,7 +27,6 @@ final class Cli
         foreach ([
             'status' => 'status',
             'events' => 'events',
-            'retry' => 'retry',
             'send-test' => 'sendTest',
         ] as $command => $method) {
             // WP-CLI supplies this class when it loads WordPress.
@@ -37,7 +35,7 @@ final class Cli
     }
 
     /**
-     * Show webhook receiver settings, listeners and queue health.
+     * Show webhook receiver settings and registered listeners.
      */
     public function status(): void
     {
@@ -55,79 +53,22 @@ final class Cli
         if ($campaigns !== '') {
             $this->line('Include uncampaigned donations: ' . ($uncampaigned ? 'yes' : 'no'));
         }
-        $this->line('Event types: ' . (implode(', ', $this->config->eventTypes()) ?: '(all)'));
-        $this->line('Event log retention (days): ' . $this->config->logDays());
-        $this->line('Overdue jobs: ' . ($this->store->hasOverdueJobs() ? 'yes' : 'no'));
+        if ($this->registry->registrationFailed()) {
+            $this->line('Listener registration failed. Check listener names and event types.');
+        }
         foreach ($this->registry->registered() as $type => $names) {
             $this->line($type . ': ' . implode(', ', $names));
         }
     }
 
-    /**
-     * List the most recent webhook events.
-     *
-     * ## OPTIONS
-     *
-     * [--status=<status>]
-     * : Show only events with this status.
-     * ---
-     * options:
-     *   - queued
-     *   - done
-     *   - failed
-     *   - waiting_listener
-     *   - needs_review
-     *   - ignored
-     * ---
-     *
-     * @param list<string> $args
-     * @param array<string, string> $options
-     */
-    public function events(array $args, array $options): void
+    /** List recent deliveries for the configured organization. */
+    public function events(): void
     {
-        $status = $options['status'] ?? '';
-        if (!in_array($status, ['', 'queued', 'done', 'failed', 'waiting_listener', 'needs_review', 'ignored'], true)) {
-            $this->error('Invalid event status.');
-        }
-
-        $events = $this->store->recentEvents($status);
-        \WP_CLI\Utils\format_items('table', $events, [ // @phpstan-ignore function.notFound
-            'received_at',
-            'event_id',
-            'type',
-            'campaign',
-            'status',
-        ]);
-    }
-
-    /**
-     * Queue listener work for one event.
-     *
-     * A listener under review can be retried after the one-hour hold and after
-     * any queued or running result write for the original attempt finishes.
-     *
-     * ## OPTIONS
-     *
-     * <event_id>
-     * : Backend event ID.
-     *
-     * [--confirm-review]
-     * : Retry a needs_review event after verifying the outcome in the connected system.
-     *
-     * @param list<string> $args
-     * @param array<string, bool|string> $options
-     */
-    public function retry(array $args, array $options = []): void
-    {
-        $confirmedReview = ($options['confirm-review'] ?? false) === true;
-        if (!isset($args[0]) || !$this->runner->retry($args[0], $confirmedReview ? 'needs_review' : null)) {
-            $this->error(
-                'No listener work could be queued. For a needs_review event, verify the outcome before using --confirm-review. '
-                . 'Retry must wait for the review hold to end and previous result writes to finish.'
-            );
-        }
-
-        $this->line('Webhook listeners queued.');
+        \WP_CLI\Utils\format_items( // @phpstan-ignore function.notFound
+            'table',
+            $this->store->recentEvents($this->config->slug()),
+            ['received_at', 'event_id', 'type', 'status'],
+        );
     }
 
     /**
@@ -156,6 +97,9 @@ final class Cli
 
         $campaign = null;
         if (isset($options['campaign'])) {
+            if (in_array($type, ['recurring_donation.updated', 'recurring_donation.cancelled'], true)) {
+                $this->error('Lahjoitin omits the campaign field for this event type. Omit --campaign to test it.');
+            }
             $campaign = Config::parseCampaigns([$options['campaign']])[0] ?? null;
             if ($campaign === null) {
                 $this->error('Enter a valid campaign identifier.');
@@ -182,13 +126,13 @@ final class Cli
         }
 
         WP_CLI::confirm('Send this sample event and run any matching listeners?', $options); // @phpstan-ignore class.notFound
-        $response = wp_remote_post(rest_url(Receiver::ROUTE), [
+        $response = wp_remote_post(Receiver::endpointUrl(), [
             'headers' => [
                 'Content-Type' => 'application/json',
                 'X-Lahjoitin-Event' => $type,
                 'X-Lahjoitin-Event-Id' => $id,
                 'X-Lahjoitin-Delivery-Id' => wp_generate_uuid4(),
-                'X-Lahjoitin-Signature' => Receiver::signature($body, $secret, time()),
+                'X-Lahjoitin-Signature' => Signature::header($body, $secret, time()),
             ],
             'body' => $body,
             'redirection' => 0,
@@ -203,42 +147,40 @@ final class Cli
             $this->error(sprintf('The webhook endpoint returned HTTP %d.', $status));
         }
 
-        $this->line(sprintf('The webhook endpoint returned HTTP %d for event %s.', $status, $id));
+        $reply = json_decode(wp_remote_retrieve_body($response), true);
+        $outcome = is_array($reply) ? ($reply['status'] ?? null) : null;
+        if (!in_array($outcome, ['processed', 'duplicate', 'ignored'], true)) {
+            $this->error('The endpoint returned an unexpected webhook response.');
+        }
+
+        $this->line(sprintf('HTTP %d %s (event %s)', $status, $outcome, $id));
     }
 
     /** @return array<string, mixed> */
     private static function sampleData(string $type, ?string $campaign, string $id): array
     {
         $data = match ($type) {
-            'recurring_donation.updated' => [
-                'recurring_donation_id' => 0,
-                'amount' => '1.00',
-                'due_date' => 5,
-            ],
+            'donation.completed' => ['donation_type' => 'single', 'session_id' => 'test-' . $id],
+            'recurring_donation.started' => ['recurring_donation_id' => 0, 'due_date' => 5],
+            'recurring_donation.charged' => ['recurring_donation_id' => 0, 'payment_id' => 0, 'due_date' => null],
+            'recurring_donation.updated' => ['recurring_donation_id' => 0, 'amount' => '1.00', 'due_date' => 5],
             'recurring_donation.cancelled' => ['recurring_donation_id' => 0],
-            default => [
+            default => [],
+        };
+        if (in_array($type, ['donation.completed', 'recurring_donation.started', 'recurring_donation.charged'], true)) {
+            $data += [
                 'provider' => 'checkout',
                 'currency' => 'EUR',
                 'amount' => '1.00',
-                'donation_type' => $type === 'donation.completed' ? 'single' : 'recurring',
-                'session_id' => 'test-' . $id,
+                'lang' => 'fi',
                 'campaign' => $campaign,
                 'donor' => null,
-            ],
-        };
-        if ($type === 'recurring_donation.started' || $type === 'recurring_donation.charged') {
-            $data += ['recurring_donation_id' => 0, 'due_date' => 5];
-        }
-        if ($type === 'recurring_donation.charged') {
-            $data['payment_id'] = 0;
-        }
-        if ($campaign !== null) {
+            ];
+        } elseif ($campaign !== null) {
             $data['campaign'] = $campaign;
         }
-        // A listener can identify a sample and avoid external side effects.
-        $data['_lahjoitin_test'] = true;
 
-        return $data;
+        return $data + ['_lahjoitin_test' => true];
     }
 
     private function line(string $message): void

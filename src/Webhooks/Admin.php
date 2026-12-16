@@ -7,21 +7,18 @@ namespace Fame\WordPress\Lahjoitukset\Webhooks;
 use Fame\WordPress\Lahjoitukset\Settings;
 
 /**
- * Renders the Webhooks settings tab and handles settings changes and manual retries.
+ * Displays webhook settings and recent deliveries in WordPress admin.
  */
 final class Admin
 {
     private const SAVE = 'fame_lahjoitukset_webhooks_save';
-    private const RETRY = 'fame_lahjoitukset_webhooks_retry';
 
     public function __construct(
         private readonly Config $config,
         private readonly Registry $registry,
         private readonly Store $store,
-        private readonly Runner $runner,
     ) {
         add_action('admin_post_' . self::SAVE, [$this, 'save']);
-        add_action('admin_post_' . self::RETRY, [$this, 'retry']);
     }
 
     public static function url(): string
@@ -31,8 +28,8 @@ final class Admin
 
     public function render(): void
     {
-        $events = $this->store->recentEvents();
-        $this->renderNotice($events);
+        $events = $this->store->recentEvents($this->config->slug());
+        $this->renderNotice();
         $this->renderStatus();
         $this->renderForm();
         $this->renderEvents($events);
@@ -47,50 +44,35 @@ final class Admin
             $this->redirect('invalid-secret');
         }
 
-        $campaigns = self::postedText(Config::CAMPAIGNS);
-        $eventTypes = self::postedText(Config::EVENT_TYPES);
-        $days = self::postedText(Config::LOG_DAYS);
-
-        if ((!$this->locked(Config::EVENT_TYPES) && !self::validEventTypes($eventTypes))
-            || (!$this->locked(Config::LOG_DAYS) && (string) Config::parseDays($days) !== $days)
-        ) {
-            $this->redirect('invalid-settings');
-        }
-
         if (!$this->locked(Config::SECRET) && $secret !== '') {
             $this->saveSecret($secret);
         }
 
         $options = [
-            Config::CAMPAIGNS => Config::parseCampaigns($campaigns),
+            Config::CAMPAIGNS => Config::parseCampaigns(self::postedText(Config::CAMPAIGNS)),
             Config::INCLUDE_UNCAMPAIGNED => self::postedText(Config::INCLUDE_UNCAMPAIGNED) === '1' ? '1' : '',
-            Config::EVENT_TYPES => Config::parseEventTypes($eventTypes),
-            Config::LOG_DAYS => Config::parseDays($days),
-            Config::ENABLED => self::postedText(Config::ENABLED) === '1' ? '1' : '',
         ];
+        // When switching to campaignless only, set the checkbox before clearing
+        // the list. An empty list with the checkbox off accepts all campaigns.
+        if ($options[Config::CAMPAIGNS] === []) {
+            $options = array_reverse($options);
+        }
+        // Disable before changing the scope, or enable only after verifying it.
+        $options = self::postedText(Config::ENABLED) === '1'
+            ? $options + [Config::ENABLED => '1']
+            : [Config::ENABLED => ''] + $options;
         foreach ($options as $option => $value) {
-            if (!$this->locked($option)) {
-                update_option($option, $value, false);
+            if ($this->locked($option)) {
+                continue;
+            }
+            // update_option() also returns false for an unchanged setting.
+            update_option($option, $value, false);
+            if (get_option($option) !== $value) {
+                $this->redirect('save-failed');
             }
         }
 
         $this->redirect('saved');
-    }
-
-    public function retry(): void
-    {
-        $eventId = self::postedText('event_id');
-        $status = self::postedText('expected_status');
-        self::authorize(self::retryNonceAction($eventId, $status));
-
-        $queued = in_array($status, ['waiting_listener', 'failed', 'needs_review'], true)
-            && $this->runner->retry($eventId, $status);
-        $this->redirect($queued ? 'retried' : 'retry-unavailable');
-    }
-
-    private static function retryNonceAction(string $eventId, string $status): string
-    {
-        return self::RETRY . ':' . $status . ':' . $eventId;
     }
 
     private function renderStatus(): void
@@ -127,8 +109,12 @@ final class Admin
             </dd>
             <dt><strong><?php esc_html_e('Registered listeners', 'fame_lahjoitukset'); ?></strong></dt>
             <dd>
-                <?php if ($listeners === []) : ?>
-                    <?php esc_html_e('No listeners registered.', 'fame_lahjoitukset'); ?>
+                <?php if (!$this->config->enabled()) : ?>
+                    <?php esc_html_e('Listeners are loaded when the webhook receiver is enabled.', 'fame_lahjoitukset'); ?>
+                <?php elseif ($this->registry->registrationFailed()) : ?>
+                    <strong><?php esc_html_e('Listener registration failed. Check for duplicate or invalid listener names and invalid event types.', 'fame_lahjoitukset'); ?></strong>
+                <?php elseif ($listeners === []) : ?>
+                    <?php esc_html_e('No listeners registered. Listeners are provided by other plugins or custom code on this site.', 'fame_lahjoitukset'); ?>
                 <?php else : ?>
                     <ul>
                         <?php foreach ($listeners as $type => $names) : ?>
@@ -198,24 +184,6 @@ final class Admin
                     $this->config->includeUncampaigned(),
                     __('Leave the campaign list empty and select this option to accept only events explicitly marked as having no campaign.', 'fame_lahjoitukset')
                 );
-                $this->field(
-                    Config::EVENT_TYPES,
-                    __('Event types', 'fame_lahjoitukset'),
-                    'text',
-                    implode(', ', $this->config->eventTypes()),
-                    __('Enter types separated by commas. Leave blank to accept all types.', 'fame_lahjoitukset')
-                );
-                $this->field(
-                    Config::LOG_DAYS,
-                    __('Event log retention (days)', 'fame_lahjoitukset'),
-                    'number',
-                    (string) $this->config->logDays(),
-                    sprintf(
-                        /* translators: %d: minimum number of days to retain event metadata. */
-                        __('Keep event metadata for at least %d days to recognize webhook redeliveries.', 'fame_lahjoitukset'),
-                        Config::MIN_LOG_DAYS,
-                    ),
-                );
                 ?>
             </table>
             <?php submit_button(); ?>
@@ -237,7 +205,6 @@ final class Admin
                     <?php else : ?>
                         class="regular-text" value="<?php echo esc_attr((string) $value); ?>"
                         <?php if ($type === 'password') : ?>autocomplete="new-password"<?php endif; ?>
-                        <?php if ($id === Config::LOG_DAYS) : ?>min="<?php echo esc_attr((string) Config::MIN_LOG_DAYS); ?>" step="1"<?php endif; ?>
                     <?php endif; ?>
                 >
                 <?php if ($locked) : ?>
@@ -256,7 +223,7 @@ final class Admin
     }
 
     /**
-     * @param list<array{id: int, event_id: string, type: string, campaign: ?string, status: string, received_at: string, processed_at: ?string, payload_available: bool, review_until: ?string}> $events
+     * @param list<array{event_id: string, type: string, status: string, received_at: string}> $events
      */
     private function renderEvents(array $events): void
     {
@@ -271,28 +238,16 @@ final class Admin
                         <th scope="col"><?php esc_html_e('Received (UTC)', 'fame_lahjoitukset'); ?></th>
                         <th scope="col"><?php esc_html_e('Event ID', 'fame_lahjoitukset'); ?></th>
                         <th scope="col"><?php esc_html_e('Type', 'fame_lahjoitukset'); ?></th>
-                        <th scope="col"><?php esc_html_e('Campaign', 'fame_lahjoitukset'); ?></th>
                         <th scope="col"><?php esc_html_e('Status', 'fame_lahjoitukset'); ?></th>
-                        <th scope="col"><?php esc_html_e('Actions', 'fame_lahjoitukset'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($events as $event) : ?>
-                        <?php $status = $event['status']; ?>
                         <tr>
                             <td><?php echo esc_html($event['received_at']); ?></td>
                             <td><code><?php echo esc_html($event['event_id']); ?></code></td>
                             <td><?php echo esc_html($event['type']); ?></td>
-                            <td><?php echo esc_html($event['campaign'] ?? '—'); ?></td>
-                            <td><?php echo esc_html(self::statusLabel($status)); ?></td>
-                            <td>
-                                <?php if (Runner::schedulerReady() && !in_array($status, ['ignored', 'waiting_listener'], true)) : ?>
-                                    <a href="<?php echo esc_url(self::jobsUrl($event['id'])); ?>">
-                                        <?php esc_html_e('View jobs', 'fame_lahjoitukset'); ?>
-                                    </a>
-                                <?php endif; ?>
-                                <?php $this->renderQueueAction($status, $event['event_id'], $event['payload_available'], $event['review_until']); ?>
-                            </td>
+                            <td><?php echo esc_html(self::statusLabel($event['status'])); ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -300,107 +255,19 @@ final class Admin
         <?php endif;
     }
 
-    private function renderQueueAction(string $status, string $eventId, bool $payloadAvailable, ?string $reviewUntil): void
-    {
-        $actionLabel = match ($status) {
-            'waiting_listener' => __('Queue listeners', 'fame_lahjoitukset'),
-            'needs_review' => __('Retry after verifying outcome', 'fame_lahjoitukset'),
-            'failed' => __('Retry failed listeners', 'fame_lahjoitukset'),
-            default => '',
-        };
-        if ($actionLabel === '') {
-            return;
-        }
-        if (!$payloadAvailable) {
-            ?>
-            <p class="description">
-                <?php if ($status === 'needs_review') : ?>
-                    <?php esc_html_e('Verify the listener’s outcome in the connected system. The retry window has expired.', 'fame_lahjoitukset'); ?>
-                <?php else : ?>
-                    <?php esc_html_e('The event body is no longer available.', 'fame_lahjoitukset'); ?>
-                <?php endif; ?>
-            </p>
-            <?php
-            return;
-        }
-        if ($status === 'needs_review') {
-            ?>
-            <p class="description">
-                <?php esc_html_e('Verify what the listener did in the connected system before retrying.', 'fame_lahjoitukset'); ?>
-            </p>
-            <?php
-        }
-        if (!$this->config->enabled()) {
-            return;
-        }
-        if ($status === 'needs_review' && $reviewUntil !== null && $reviewUntil > gmdate('Y-m-d H:i:s')) {
-            ?>
-            <p class="description">
-                <?php
-                printf(
-                    /* translators: %s: UTC date and time. */
-                    esc_html__('The stopped attempt may still finish. Retry is available no earlier than %s UTC.', 'fame_lahjoitukset'),
-                    esc_html($reviewUntil)
-                );
-                ?>
-            </p>
-            <?php
-            return;
-        }
-        ?>
-        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-            <input type="hidden" name="action" value="<?php echo esc_attr(self::RETRY); ?>">
-            <input type="hidden" name="event_id" value="<?php echo esc_attr($eventId); ?>">
-            <input type="hidden" name="expected_status" value="<?php echo esc_attr($status); ?>">
-            <?php wp_nonce_field(self::retryNonceAction($eventId, $status)); ?>
-            <button type="submit" class="button button-small"><?php echo esc_html($actionLabel); ?></button>
-        </form>
-        <?php
-    }
-
-    /** @param list<array{status: string}> $events */
-    private function renderNotice(array $events): void
+    private function renderNotice(): void
     {
         $notice = $_GET['webhooks_notice'] ?? '';
         $message = match ($notice) {
             'saved' => __('Webhook settings saved.', 'fame_lahjoitukset'),
             'save-failed' => __('Could not save the webhook settings.', 'fame_lahjoitukset'),
             'invalid-secret' => __('Enter a valid Lahjoitin signing secret.', 'fame_lahjoitukset'),
-            'invalid-settings' => __('Check the event types and retention days.', 'fame_lahjoitukset'),
-            'retried' => __('Webhook listeners queued.', 'fame_lahjoitukset'),
-            'retry-unavailable' => __('No listener work could be queued. Check whether the event status has changed, the review hold is still active, or an earlier result is waiting to be saved.', 'fame_lahjoitukset'),
             default => '',
         };
         if ($message !== '') {
-            $type = in_array($notice, ['saved', 'retried'], true) ? 'success' : 'error';
-            $this->notice($type, $message);
+            $type = $notice === 'saved' ? 'success' : 'error';
+            printf('<div class="notice notice-%s inline"><p>%s</p></div>', esc_attr($type), esc_html($message));
         }
-        if ($this->config->enabled() && !$this->store->databaseReady()) {
-            $this->notice('error', __('Webhook storage could not open a writable MySQL or MariaDB connection for its tables. Check the WordPress database configuration.', 'fame_lahjoitukset'));
-        }
-        if ($this->config->enabled() && !Runner::schedulerReady()) {
-            $this->notice('error', __('Action Scheduler is unavailable. Webhook jobs will wait until it is active.', 'fame_lahjoitukset'));
-        } elseif ($this->config->enabled() && $this->store->hasOverdueJobs()) {
-            $this->notice('warning', __('Webhook jobs are overdue. Check the site scheduler.', 'fame_lahjoitukset'));
-        }
-        if ($this->store->hasStorage() && $this->store->hasPayloadsDueForCleanup()) {
-            $this->notice('warning', __('Some webhook event bodies are past their retention limit and still await cleanup.', 'fame_lahjoitukset'));
-        }
-        $statuses = array_column($events, 'status');
-        if (in_array('failed', $statuses, true)) {
-            $this->notice('warning', __('Some recent webhook events have failed listeners.', 'fame_lahjoitukset'));
-        }
-        if (in_array('waiting_listener', $statuses, true)) {
-            $this->notice('warning', __('Some recent webhook events are waiting for listeners.', 'fame_lahjoitukset'));
-        }
-        if (in_array('needs_review', $statuses, true)) {
-            $this->notice('warning', __('Some webhook listeners stopped without a confirmed outcome. Verify the outcome before retrying.', 'fame_lahjoitukset'));
-        }
-    }
-
-    private function notice(string $type, string $message): void
-    {
-        printf('<div class="notice notice-%s inline"><p>%s</p></div>', esc_attr($type), esc_html($message));
     }
 
     private function locked(string $option): bool
@@ -420,30 +287,13 @@ final class Admin
     private static function statusLabel(string $status): string
     {
         return match ($status) {
-            'queued' => __('Queued', 'fame_lahjoitukset'),
             'done' => __('Done', 'fame_lahjoitukset'),
             'failed' => __('Failed', 'fame_lahjoitukset'),
-            'waiting_listener' => __('Waiting for listeners', 'fame_lahjoitukset'),
-            'needs_review' => __('Needs review', 'fame_lahjoitukset'),
             'ignored' => __('Ignored', 'fame_lahjoitukset'),
+            'pending' => __('Pending', 'fame_lahjoitukset'),
+            'running' => __('Started (outcome unconfirmed)', 'fame_lahjoitukset'),
             default => $status,
         };
-    }
-
-    private static function jobsUrl(int $id): string
-    {
-        // Action Scheduler searches the JSON arguments [row id, listener].
-        return add_query_arg(['page' => 'action-scheduler', 's' => '[' . $id . ','], admin_url('tools.php'));
-    }
-
-    private static function validEventTypes(string $input): bool
-    {
-        foreach (Config::parseEventTypes($input) as $type) {
-            if (!Event::validType($type)) {
-                return false;
-            }
-        }
-        return true;
     }
 
     private function saveSecret(string $secret): void
