@@ -1,0 +1,56 @@
+name: 'PR Preview - Build'
+
+# Builds the plugin from the PR and hands the zips to "PR Preview - Publish",
+# which comments a WordPress Playground link on the PR. This half runs on
+# pull_request with a read-only token and no secrets, so it is safe for forks.
+on:
+    pull_request:
+        types: [opened, synchronize, reopened]
+
+jobs:
+    build:
+        uses: WordPress/action-wp-playground-pr-preview/.github/workflows/preview-build.yml@v4
+        with:
+            node-version: '24'
+            php-version: '8.3'
+            # Each zip needs one top-level folder. The demo zip's folder is
+            # mu-plugins, so the blueprint unzips it straight into wp-content.
+            artifacts: |
+                plugin=preview/fame-lahjoitukset.zip
+                demo=preview/demo.zip
+            build-command: |
+                set -euo pipefail
+
+                # build:i18n compiles .mo files with wp-cli.
+                mkdir -p "$HOME/bin"
+                curl -sSfL -o "$HOME/bin/wp" https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+                chmod +x "$HOME/bin/wp"
+                export PATH="$HOME/bin:$PATH"
+
+                npm ci
+                npm run build
+                npm run build:i18n
+                composer install --no-dev --optimize-autoloader --classmap-authoritative --no-interaction
+
+                # Same package layout as build.yml. build/ holds the compiled
+                # assets, so stage into preview/ instead.
+                mkdir -p preview/fame-lahjoitukset
+                rsync -a \
+                    --exclude='.git*' \
+                    --exclude='node_modules*' \
+                    --exclude='preview' \
+                    --exclude='tests' \
+                    --exclude='phpunit.xml' \
+                    --exclude='phpunit-integration.xml' \
+                    --exclude='.phpunit.cache' \
+                    --exclude='playwright.config.ts' \
+                    --exclude='jest-unit.config.js' \
+                    --exclude='.wp-env.json' \
+                    --exclude='demo' \
+                    ./ preview/fame-lahjoitukset/
+                (cd preview && zip -qr fame-lahjoitukset.zip fame-lahjoitukset)
+
+                # Demo mu-plugin from this PR, so demo changes show up too.
+                mkdir -p preview/demo/mu-plugins
+                cp -r demo/lahjoitin-demo.php demo/lahjoitin-demo preview/demo/mu-plugins/
+                (cd preview/demo && zip -qr ../demo.zip mu-plugins)
