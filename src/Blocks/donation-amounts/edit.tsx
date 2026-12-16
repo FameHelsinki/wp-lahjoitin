@@ -21,7 +21,7 @@ import {
 	useEnabledDonationTypes,
 } from '../common/donation-type.ts'
 import { EditProps } from '../common/types.ts'
-import { localizedDefault } from '../common/localized-default.ts'
+import { editableValue } from '../common/localized-default.ts'
 import { captionStrings } from '../common/strings.ts'
 import {
 	AmountSetting,
@@ -112,11 +112,7 @@ export default function Edit({
 	const currentType = useCurrentDonationType(clientId)
 	const current = settings?.find(({ type }) => type === currentType)
 	const strings = captionStrings('legend')
-	const localizedLegend = localizedDefault(
-		localizedDefault(legend, 'Amount', DEFAULT_LEGEND),
-		'Donation amount',
-		DEFAULT_LEGEND
-	)
+	const editableLegend = editableValue(legend, 'Amount', 'Donation amount')
 
 	useEffect(() => {
 		if (!currentType) {
@@ -213,7 +209,8 @@ export default function Edit({
 					<TextControl
 						label={strings.captionLabel}
 						help={strings.captionHelp}
-						value={localizedLegend}
+						placeholder={DEFAULT_LEGEND}
+						value={editableLegend}
 						disabled={!visible}
 						onChange={value => setAttributes({ legend: value })}
 					/>
@@ -282,7 +279,7 @@ export default function Edit({
 						aria-label={strings.captionLabel}
 						placeholder={DEFAULT_LEGEND}
 						allowedFormats={[]}
-						value={localizedLegend}
+						value={editableLegend}
 						onChange={value => setAttributes({ legend: value })}
 						style={{
 							textAlign: legendAlign as CSSProperties['textAlign'],

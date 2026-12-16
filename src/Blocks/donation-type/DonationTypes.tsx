@@ -1,5 +1,9 @@
 import React, { FC } from 'react'
-import { DonationType, localizedDonationTypeLabel } from '../common/donation-type.ts'
+import {
+	DonationType,
+	editableDonationTypeLabel,
+	localizedDonationTypeLabel,
+} from '../common/donation-type.ts'
 import { RichText } from '@wordpress/block-editor'
 import { __ } from '@wordpress/i18n'
 
@@ -47,8 +51,8 @@ const Component: FC<Props> = ({ types, value: defaultValue, onChange, name }) =>
 								),
 							})
 						}
-						placeholder={localizedDonationTypeLabel({ value, label })}
-						value={localizedDonationTypeLabel({ value, label })}
+						placeholder={localizedDonationTypeLabel({ value, label: '' })}
+						value={editableDonationTypeLabel({ value, label })}
 					/>
 				</label>
 			</div>

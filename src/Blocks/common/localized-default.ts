@@ -10,3 +10,11 @@ export function localizedDefault(
 	const trimmed = value?.trim() ?? ''
 	return trimmed === '' || trimmed === legacyDefault ? translatedDefault : value!
 }
+
+/**
+ * Like localizedDefault(), but keeps the field empty so the default shows as a placeholder.
+ */
+export function editableValue(value: string | undefined, ...legacyDefaults: string[]): string {
+	const trimmed = value?.trim() ?? ''
+	return trimmed === '' || legacyDefaults.includes(trimmed) ? '' : value!
+}

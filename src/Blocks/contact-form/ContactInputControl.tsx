@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 import { RichText } from '@wordpress/block-editor'
 import { __ } from '@wordpress/i18n'
-import { localizedDefault } from '../common/localized-default.ts'
+import { editableValue, localizedDefault } from '../common/localized-default.ts'
 
 export type Props = {
 	name: string
@@ -41,7 +41,7 @@ const ContactInputControl: FC<Props> = ({
 			className="fame-form__label"
 			allowedFormats={['core/bold', 'core/italic']}
 			onChange={value => setAttributes({ [`${name}_label`]: value })}
-			value={localizedContactLabel(name, attributes[`${name}_label`])}
+			value={editableValue(attributes[`${name}_label`], contactLabels[name]?.legacy ?? '')}
 			placeholder={contactLabels[name]?.translated ?? __('Label', 'fame_lahjoitukset')}
 		/>
 		<div

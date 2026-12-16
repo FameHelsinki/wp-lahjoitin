@@ -4,7 +4,7 @@ import { RichText, useBlockProps, InspectorControls } from '@wordpress/block-edi
 import { PanelBody, TextControl } from '@wordpress/components'
 import { EditProps } from '../common/types.ts'
 import { useCurrentDonationType } from '../common/donation-type.ts'
-import { localizedDefault } from '../common/localized-default.ts'
+import { editableValue, localizedDefault } from '../common/localized-default.ts'
 
 type DonationType = 'single' | 'recurring'
 type DonationTypeOrUnknown = DonationType | undefined
@@ -28,21 +28,19 @@ export default function Edit({
 }: EditProps<Attributes>): React.JSX.Element {
 	const translatedDonate = __('Donate', 'fame_lahjoitukset')
 	const submitLabel = localizedDefault(attributes.submitLabel, 'Donate', translatedDonate)
-	const submitLabelSingle = localizedDefault(attributes.submitLabelSingle, 'Donate', submitLabel)
-	const submitLabelRecurring = localizedDefault(
-		attributes.submitLabelRecurring,
-		'Donate',
-		submitLabel
-	)
 
 	const currentTypeRaw = useCurrentDonationType(clientId)
 	const currentType: DonationTypeOrUnknown =
 		currentTypeRaw === 'single' || currentTypeRaw === 'recurring' ? currentTypeRaw : undefined
 
-	const getLabelForType = (type: DonationTypeOrUnknown) => {
-		if (type === 'single') return submitLabelSingle ?? submitLabel
-		if (type === 'recurring') return submitLabelRecurring ?? submitLabel
-		return submitLabel
+	const editableSubmitLabel = editableValue(attributes.submitLabel, 'Donate')
+	const editableSubmitLabelSingle = editableValue(attributes.submitLabelSingle, 'Donate')
+	const editableSubmitLabelRecurring = editableValue(attributes.submitLabelRecurring, 'Donate')
+
+	const getEditableLabelForType = (type: DonationTypeOrUnknown) => {
+		if (type === 'single') return editableSubmitLabelSingle
+		if (type === 'recurring') return editableSubmitLabelRecurring
+		return editableSubmitLabel
 	}
 
 	const setLabelForType = (type: DonationTypeOrUnknown, value: string) => {
@@ -57,20 +55,20 @@ export default function Edit({
 		setAttributes({ submitLabel: value })
 	}
 
-	const activeLabel = getLabelForType(currentType)
-
 	return (
 		<>
 			<InspectorControls>
 				<PanelBody title={__('Button labels', 'fame_lahjoitukset')}>
 					<TextControl
 						label={__('Single button text', 'fame_lahjoitukset')}
-						value={submitLabelSingle ?? submitLabel}
+						placeholder={submitLabel}
+						value={editableSubmitLabelSingle}
 						onChange={value => setAttributes({ submitLabelSingle: value })}
 					/>
 					<TextControl
 						label={__('Recurring button text', 'fame_lahjoitukset')}
-						value={submitLabelRecurring ?? submitLabel}
+						placeholder={submitLabel}
+						value={editableSubmitLabelRecurring}
 						onChange={value => setAttributes({ submitLabelRecurring: value })}
 					/>
 				</PanelBody>
@@ -83,8 +81,8 @@ export default function Edit({
 					className="wp-element-button is-primary"
 					allowedFormats={[]}
 					onChange={value => setLabelForType(currentType, value)}
-					placeholder={__('Donate', 'fame_lahjoitukset')}
-					value={activeLabel}
+					placeholder={currentType ? submitLabel : translatedDonate}
+					value={getEditableLabelForType(currentType)}
 				/>
 			</div>
 		</>
