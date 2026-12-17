@@ -1047,5 +1047,208 @@ msgctxt "block description"
 msgid "Collects an additional piece of information with a donation."
 msgstr "Kerää lisätiedon lahjoituksen yhteydessä."
 
+#: src/Settings.php:83
+msgid "Lahjoitin settings"
+msgstr "Lahjoittimen asetukset"
+
+#: src/Settings.php:87
+msgid "General"
+msgstr "Yleiset"
+
+#: src/Settings.php:92
+msgid "Webhooks"
+msgstr "Webhookit"
+
+#: src/Webhooks/Admin.php:85
+msgid "Webhook status"
+msgstr "Webhookien tila"
+
+#: src/Webhooks/Admin.php:87
+msgid "Endpoint URL"
+msgstr "Vastaanotto-osoite"
+
+#: src/Webhooks/Admin.php:91
+msgid "Copied"
+msgstr "Kopioitu"
+
+#: src/Webhooks/Admin.php:92
+msgid "Copy URL"
+msgstr "Kopioi osoite"
+
+#: src/Webhooks/Admin.php:97
+msgid "Organization slug"
+msgstr "Organisaation tunniste"
+
+#: src/Webhooks/Admin.php:98
+msgid "Not configured"
+msgstr "Ei määritetty"
+
+#: src/Webhooks/Admin.php:101
+msgid "Signing secret"
+msgstr "Allekirjoitussalaisuus"
+
+#: src/Webhooks/Admin.php:105
+msgid "Configured"
+msgstr "Määritetty"
+
+#: src/Webhooks/Admin.php:106
+msgid "Missing or invalid"
+msgstr "Puuttuu tai on virheellinen"
+
+#: src/Webhooks/Admin.php:110
+msgid "Registered listeners"
+msgstr "Rekisteröidyt kuuntelijat"
+
+#: src/Webhooks/Admin.php:113
+msgid "Listeners are loaded when the webhook receiver is enabled."
+msgstr "Kuuntelijat ladataan, kun webhook-vastaanotin otetaan käyttöön."
+
+#: src/Webhooks/Admin.php:115
+msgid "Listener registration failed. Check for duplicate or invalid listener names and invalid event types."
+msgstr "Kuuntelijoiden rekisteröinti epäonnistui. Tarkista, että kuuntelijoiden nimet ja tapahtumatyypit ovat kelvollisia ja ettei samaa nimeä käytetä kahdesti samalle tapahtumatyypille."
+
+#: src/Webhooks/Admin.php:117
+msgid "No listeners registered. Listeners are provided by other plugins or custom code on this site."
+msgstr "Kuuntelijoita ei ole rekisteröity. Muut lisäosat tai sivuston oma koodi rekisteröivät kuuntelijat."
+
+#: src/Webhooks/Admin.php:154
+msgid "Webhook settings"
+msgstr "Webhook-asetukset"
+
+#: src/Webhooks/Admin.php:162
+msgid "Enable webhook receiver"
+msgstr "Ota webhook-vastaanotin käyttöön"
+
+#: src/Webhooks/Admin.php:168
+msgid "New signing secret"
+msgstr "Uusi allekirjoitussalaisuus"
+
+#: src/Webhooks/Admin.php:171
+msgid "Leave blank to keep the current secret."
+msgstr "Säilytä nykyinen salaisuus jättämällä kenttä tyhjäksi."
+
+#: src/Webhooks/Admin.php:178
+msgid "Enter campaign identifiers separated by commas. With no campaigns selected and the next setting off, all campaigns are accepted."
+msgstr "Anna kampanjatunnukset pilkuilla erotettuina. Jos lista on tyhjä ja seuraava asetus on pois käytöstä, kaikki kampanjat hyväksytään."
+
+#: src/Webhooks/Admin.php:182
+msgid "Include donations without a campaign"
+msgstr "Hyväksy myös kampanjattomat lahjoitukset"
+
+#: src/Webhooks/Admin.php:185
+msgid "Leave the campaign list empty and select this option to accept only events explicitly marked as having no campaign."
+msgstr "Jos haluat hyväksyä vain nimenomaisesti kampanjattomiksi merkityt tapahtumat, jätä kampanjalista tyhjäksi ja valitse tämä asetus."
+
+#. translators: %s: source of the webhook setting.
+#: src/Webhooks/Admin.php:214
+#, php-format
+msgid "Managed by %s."
+msgstr "Asetuksen lähde on %s."
+
+#: src/Webhooks/Admin.php:231
+msgid "Recent webhook events"
+msgstr "Viimeisimmät webhook-tapahtumat"
+
+#: src/Webhooks/Admin.php:233
+msgid "No webhook events recorded."
+msgstr "Webhook-tapahtumia ei ole kirjattu."
+
+#: src/Webhooks/Admin.php:238
+msgid "Received (UTC)"
+msgstr "Vastaanotettu (UTC)"
+
+#: src/Webhooks/Admin.php:239
+msgid "Event ID"
+msgstr "Tapahtumatunnus"
+
+#: src/Webhooks/Admin.php:240
+msgid "Type"
+msgstr "Tyyppi"
+
+#: src/Webhooks/Admin.php:241
+msgid "Status"
+msgstr "Tila"
+
+#: src/Webhooks/Admin.php:262
+msgid "Webhook settings saved."
+msgstr "Webhook-asetukset tallennettiin."
+
+#: src/Webhooks/Admin.php:263
+msgid "Could not save the webhook settings."
+msgstr "Webhook-asetusten tallennus epäonnistui."
+
+#: src/Webhooks/Admin.php:264
+msgid "Enter a valid Lahjoitin signing secret."
+msgstr "Anna kelvollinen Lahjoittimen allekirjoitussalaisuus."
+
+#: src/Webhooks/Admin.php:281
+msgid "PHP constant"
+msgstr "PHP-vakio"
+
+#: src/Webhooks/Admin.php:282
+msgid "environment variable"
+msgstr "ympäristömuuttuja"
+
+#: src/Webhooks/Admin.php:283
+msgid "WordPress settings"
+msgstr "WordPressin asetukset"
+
+#: src/Webhooks/Admin.php:290
+msgid "Done"
+msgstr "Valmis"
+
+#: src/Webhooks/Admin.php:291
+msgid "Failed"
+msgstr "Epäonnistunut"
+
+#: src/Webhooks/Admin.php:292
+msgid "Ignored"
+msgstr "Ohitettu"
+
+#: src/Webhooks/Admin.php:326
+msgid "You cannot manage webhook settings."
+msgstr "Sinulla ei ole oikeutta hallita webhook-asetuksia."
+
+#: src/Webhooks/Receiver.php:74
+msgid "Webhook receiver is not configured."
+msgstr "Webhook-vastaanottimen asetuksia ei ole määritetty."
+
+#: src/Webhooks/Receiver.php:79
+msgid "Webhook body is too large."
+msgstr "Webhook-pyynnön runko on liian suuri."
+
+#: src/Webhooks/Receiver.php:87
+msgid "Invalid webhook signature."
+msgstr "Webhookin allekirjoitus on virheellinen."
+
+#: src/Webhooks/Receiver.php:96
+msgid "Invalid webhook event."
+msgstr "Webhook-tapahtuma on virheellinen."
+
+#: src/Webhooks/Receiver.php:100
+msgid "Webhook organization does not match."
+msgstr "Webhookin organisaatio ei vastaa vastaanottimen asetusta."
+
 #~ msgid "Donation provider"
 #~ msgstr "Lahjoitusmaksuntarjoaja"
+
+#: src/Webhooks/Admin.php:293
+msgid "Pending"
+msgstr "Odottaa käsittelyä"
+
+#: src/Webhooks/Admin.php:294
+msgid "Started (outcome unconfirmed)"
+msgstr "Aloitettu (tulosta ei ole vahvistettu)"
+
+#: src/Webhooks/Receiver.php:113
+msgid "No webhook listeners are registered."
+msgstr "Webhook-kuuntelijoita ei ole rekisteröity."
+
+#: src/Webhooks/Receiver.php:119
+msgid "Could not record the webhook delivery."
+msgstr "Webhook-toimitusta ei voitu kirjata."
+
+#: src/Webhooks/Receiver.php:103
+#: src/Webhooks/Receiver.php:157
+msgid "Webhook processing is incomplete."
+msgstr "Webhook-tapahtuman käsittely on kesken."

@@ -8,6 +8,7 @@ use Fame\WordPress\Lahjoitukset\Attributes\Action;
 use Fame\WordPress\Lahjoitukset\Attributes\Filter;
 use Fame\WordPress\Lahjoitukset\DI\ContainerException;
 use Fame\WordPress\Lahjoitukset\DI\ContainerInjectionInterface;
+use Fame\WordPress\Lahjoitukset\Webhooks\Component as Webhooks;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -29,6 +30,7 @@ class Plugin implements ContainerInterface
         $this->registerComponent(Blocks::class);
         $this->registerComponent(Updater::class);
         $this->registerComponent(Rest::class);
+        $this->registerComponent(Webhooks::class);
     }
 
     /**
