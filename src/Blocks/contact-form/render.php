@@ -43,7 +43,6 @@ $localized_defaults = [
   'city_label' => ['City', __('City', 'fame_lahjoitukset')],
   'postal_code_label' => ['Postal code', __('Postal code', 'fame_lahjoitukset')],
   'phone_label' => ['Phone', __('Phone', 'fame_lahjoitukset')],
-  'city_postal_code_help' => ['City', __('City', 'fame_lahjoitukset')],
 ];
 
 $get = static function (array $attrs, string $key, string $fallback = '') use ($localized_defaults): string {
