@@ -1049,3 +1049,104 @@ msgstr "Kerää lisätiedon lahjoituksen yhteydessä."
 
 #~ msgid "Donation provider"
 #~ msgstr "Lahjoitusmaksuntarjoaja"
+
+#: src/Rest.php:78
+msgid "Campaigns could not be loaded."
+msgstr "Kampanjoita ei voitu ladata."
+
+#. translators: %s: amount of money
+#: build/Blocks/campaign-progress/index.js:2
+#: build/Blocks/campaign-progress/view.js:2
+#, js-format
+msgid "Raised: %s"
+msgstr "Kerätty: %s"
+
+#. translators: %1$s: amount raised, %2$s: goal amount
+#: build/Blocks/campaign-progress/index.js:3
+#: build/Blocks/campaign-progress/view.js:3
+#, js-format
+msgid "Raised: %1$s / %2$s"
+msgstr "Kerätty: %1$s / %2$s"
+
+#. translators: %s: number of donors
+#: build/Blocks/campaign-progress/index.js:4
+#: build/Blocks/campaign-progress/view.js:4
+#, js-format
+msgid "%s donor"
+msgid_plural "%s donors"
+msgstr[0] "%s lahjoittaja"
+msgstr[1] "%s lahjoittajaa"
+
+#: build/Blocks/campaign-progress/index.js:4
+#: build/Blocks/campaign-progress/view.js:4
+msgid "The campaign has ended"
+msgstr "Kampanja on päättynyt"
+
+#. translators: %s: last day of the campaign
+#: build/Blocks/campaign-progress/index.js:5
+#: build/Blocks/campaign-progress/view.js:5
+#, js-format
+msgid "Last day: %s"
+msgstr "Viimeinen päivä: %s"
+
+#. translators: %s: campaign name
+#: build/Blocks/campaign-progress/index.js:6
+#, js-format
+msgid "%s (ended)"
+msgstr "%s (päättynyt)"
+
+#: build/Blocks/campaign-progress/index.js:6
+msgid "Campaigns could not be loaded. Check the organization slug in the plugin settings."
+msgstr "Kampanjoita ei voitu ladata. Tarkista organisaation tunniste lisäosan asetuksista."
+
+#: build/Blocks/campaign-progress/index.js:6
+msgid "This campaign is not public or no longer exists. The block is hidden on the website."
+msgstr "Kampanja ei ole julkinen tai sitä ei enää ole. Lohko on piilotettu verkkosivustolla."
+
+#: build/Blocks/campaign-progress/index.js:6
+msgid "There are no public campaigns. Add one in the Lahjoitin dashboard."
+msgstr "Julkisia kampanjoita ei ole. Lisää kampanja Lahjoittimen hallintapaneelissa."
+
+#: build/Blocks/campaign-progress/index.js:6
+msgid "Show campaign name"
+msgstr "Näytä kampanjan nimi"
+
+#: build/Blocks/campaign-progress/index.js:6
+msgid "Show amount raised"
+msgstr "Näytä kerätty summa"
+
+#: build/Blocks/campaign-progress/index.js:6
+msgid "Show percentage"
+msgstr "Näytä prosenttiosuus"
+
+#: build/Blocks/campaign-progress/index.js:6
+msgid "Shown only if the campaign has a goal."
+msgstr "Näytetään vain, jos kampanjalla on tavoite."
+
+#: build/Blocks/campaign-progress/index.js:6
+msgid "Show number of donors"
+msgstr "Näytä lahjoittajien määrä"
+
+#: build/Blocks/campaign-progress/index.js:6
+msgid "Show end date"
+msgstr "Näytä päättymispäivä"
+
+#: build/Blocks/campaign-progress/index.js:6
+msgid "Shown only if the campaign has an end date."
+msgstr "Näytetään vain, jos kampanjalla on päättymispäivä."
+
+#: build/Blocks/campaign-progress/index.js:6
+msgid "Campaign progress"
+msgstr "Kampanjan eteneminen"
+
+#: build/Blocks/campaign-progress/block.json
+#: src/Blocks/campaign-progress/block.json
+msgctxt "block title"
+msgid "Campaign progress"
+msgstr "Kampanjan eteneminen"
+
+#: build/Blocks/campaign-progress/block.json
+#: src/Blocks/campaign-progress/block.json
+msgctxt "block description"
+msgid "Shows how much a campaign has raised."
+msgstr "Näyttää, paljonko kampanja on kerännyt."

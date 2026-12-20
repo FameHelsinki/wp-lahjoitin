@@ -10,6 +10,7 @@ use WP_UnitTestCase;
 final class BlocksTest extends WP_UnitTestCase
 {
     private const BLOCKS = [
+        'famehelsinki/campaign-progress',
         'famehelsinki/contact-form',
         'famehelsinki/donation-amounts',
         'famehelsinki/donation-campaigns',
@@ -39,6 +40,27 @@ final class BlocksTest extends WP_UnitTestCase
         $viewScript = reset($block->view_script_handles);
         $data = wp_scripts()->get_data($viewScript, 'data');
         $this->assertStringContainsString('backend_url', (string) $data);
+    }
+
+    public function testCampaignProgressRendersShellForTheViewScript(): void
+    {
+        $block = WP_Block_Type_Registry::get_instance()->get_registered('famehelsinki/campaign-progress');
+        $viewScript = reset($block->view_script_handles);
+        $this->assertStringContainsString('backend_url', (string) wp_scripts()->get_data($viewScript, 'data'));
+
+        $html = new \WP_HTML_Tag_Processor(do_blocks(
+            '<!-- wp:famehelsinki/campaign-progress {"campaign":"Kevät 2026","showName":false} /-->'
+        ));
+        $this->assertTrue($html->next_tag(['class_name' => 'fame-progress']));
+        $this->assertSame('Kevät 2026', $html->get_attribute('data-campaign'));
+        $options = json_decode((string) $html->get_attribute('data-options'), true);
+        $this->assertFalse($options['showName']);
+        $this->assertTrue($options['showAmounts']);
+    }
+
+    public function testCampaignProgressIsNotRenderedWithoutCampaign(): void
+    {
+        $this->assertSame('', trim(do_blocks('<!-- wp:famehelsinki/campaign-progress /-->')));
     }
 
     public function testIncompleteDonationFormFailsSafely(): void

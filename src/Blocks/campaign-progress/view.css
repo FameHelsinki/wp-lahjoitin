@@ -1,0 +1,52 @@
+/**
+ * Campaign progress. Themes can set the custom properties:
+ * --fame-progress-fill, --fame-progress-track, --fame-progress-height and
+ * --fame-progress-radius.
+ */
+
+.fame-progress {
+	box-sizing: border-box;
+}
+
+.fame-progress[hidden] {
+	display: none;
+}
+
+/* Reserve space, so that the form moves less when the numbers arrive. */
+.fame-progress--loading {
+	min-height: 5.5em;
+}
+
+.fame-progress__name {
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+
+.fame-progress__bar {
+	box-sizing: border-box;
+	height: var(--fame-progress-height, 1rem);
+	margin-block: 0.5rem;
+	overflow: hidden;
+	border: 1px solid var(--fame-progress-fill, var(--primary-color, currentColor));
+	border-radius: var(--fame-progress-radius, var(--border-radius, 0));
+	background: var(--fame-progress-track, transparent);
+}
+
+.fame-progress__fill {
+	height: 100%;
+	background: var(--fame-progress-fill, var(--primary-color, currentColor));
+}
+
+.fame-progress__details {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+}
+
+@media (forced-colors: active) {
+
+	.fame-progress__fill {
+		background: CanvasText;
+		forced-color-adjust: none;
+	}
+}

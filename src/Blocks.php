@@ -16,6 +16,9 @@ class Blocks implements ComponentInterface, ContainerInjectionInterface
 {
     private const DONATION_FORM = 'famehelsinki/donation-form';
 
+    /** Blocks whose view script calls the backend from the browser. */
+    private const BACKEND_BLOCKS = [self::DONATION_FORM, 'famehelsinki/campaign-progress'];
+
 	/**
 	 * Constructs a new instance.
 	 */
@@ -56,7 +59,7 @@ class Blocks implements ComponentInterface, ContainerInjectionInterface
 			}
 		}
 
-		if ($block->name === self::DONATION_FORM) {
+		if (in_array($block->name, self::BACKEND_BLOCKS, true)) {
 			if (empty($block->view_script_handles)) {
 				return;
 			}

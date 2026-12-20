@@ -41,6 +41,12 @@ class Rest implements ComponentInterface, ContainerInjectionInterface
             'callback'            => [$this, 'getProviders'],
             'permission_callback' => static fn(): bool => current_user_can('edit_posts'),
         ]);
+
+        register_rest_route('fame-lahjoitukset/v1', '/campaigns', [
+            'methods'             => 'GET',
+            'callback'            => [$this, 'getCampaigns'],
+            'permission_callback' => static fn(): bool => current_user_can('edit_posts'),
+        ]);
     }
 
     /**
@@ -55,5 +61,25 @@ class Rest implements ComponentInterface, ContainerInjectionInterface
         $enabled = $this->settings->getEnabledProviders() ?? [];
 
         return new \WP_REST_Response(array_values($enabled));
+    }
+
+    /**
+     * Returns the public campaigns of the configured organization.
+     *
+     * A failure is an error, not an empty list, so that the editor can tell it
+     * apart from an organization without campaigns.
+     */
+    public function getCampaigns(): \WP_REST_Response|\WP_Error
+    {
+        $campaigns = $this->settings->getPublicCampaigns();
+        if ($campaigns === null) {
+            return new \WP_Error(
+                'fame_lahjoitukset_campaigns_unavailable',
+                __('Campaigns could not be loaded.', 'fame_lahjoitukset'),
+                ['status' => 502],
+            );
+        }
+
+        return new \WP_REST_Response($campaigns);
     }
 }

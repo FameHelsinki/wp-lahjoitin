@@ -37,6 +37,31 @@ add_filter('pre_http_request', static function ($preempt, $args, $url) {
     };
 }, 10, 3);
 
+/** Campaign list for the editor. The website request is mocked in the browser. */
+add_filter('pre_http_request', static function ($preempt, $args, $url) {
+    if (!str_ends_with((string) $url, '/campaigns/e2e-ok')) {
+        return $preempt;
+    }
+
+    return [
+        'headers' => [],
+        'body' => (string) json_encode([[
+            'machine_name' => 'Kevät 2026',
+            'name' => 'Spring campaign',
+            'target_amount' => '1000.00',
+            'current_amount' => '100.00',
+            'donor_count' => 5,
+            'external_amount' => '0.00',
+            'external_donor_count' => 0,
+            'end_date' => null,
+            'is_closed' => false,
+        ]]),
+        'response' => ['code' => 200, 'message' => ''],
+        'cookies' => [],
+        'filename' => null,
+    ];
+}, 10, 3);
+
 /**
  * Expose the plugin's "slug" option over /wp/v2/settings so tests can switch
  * scenarios through the REST API. The plugin itself only registers the setting
