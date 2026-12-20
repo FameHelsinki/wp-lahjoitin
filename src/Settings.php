@@ -58,7 +58,7 @@ class Settings implements ComponentInterface
         $this->settings->register(self::MENU_SLUG);
 
         \add_options_page(
-            __('Fame lahjoitukset settings', 'fame_lahjoitukset'),
+            __('Lahjoitin.fi settings', 'fame_lahjoitukset'),
             __('Lahjoitukset', 'fame_lahjoitukset'),
             'manage_options',
             self::MENU_SLUG,

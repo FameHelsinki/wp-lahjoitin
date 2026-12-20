@@ -21,7 +21,7 @@ msgstr ""
 
 #. Description of the plugin
 #: fame-lahjoitukset.php:9
-msgid "Wordpress plugin for Fame lahjoitukset system."
+msgid "Wordpress plugin for Lahjoitin.fi."
 msgstr ""
 
 #. Author of the plugin
@@ -238,7 +238,7 @@ msgid "Send donations to the staging/test environment for testing."
 msgstr ""
 
 #: src/Settings.php:61
-msgid "Fame lahjoitukset settings"
+msgid "Lahjoitin.fi settings"
 msgstr ""
 
 #: src/Settings.php:62
@@ -1014,7 +1014,7 @@ msgstr ""
 #: build/Blocks/contact-form/block.json
 #: src/Blocks/contact-form/block.json
 msgctxt "block description"
-msgid "Gutenberg block for Fame lahjoitukset backend."
+msgid "Gutenberg block for Lahjoitin.fi backend."
 msgstr ""
 
 #: build/Blocks/custom-data-field/block.json

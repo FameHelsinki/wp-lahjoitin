@@ -24,8 +24,8 @@ msgstr "Lahjoitin"
 
 #. Description of the plugin
 #: fame-lahjoitukset.php
-msgid "Wordpress plugin for Fame lahjoitukset system."
-msgstr "WordPress-lisäosa Fame lahjoitukset -järjestelmälle."
+msgid "Wordpress plugin for Lahjoitin.fi."
+msgstr "WordPress-lisäosa Lahjoitin.fi -järjestelmälle."
 
 #. Author of the plugin
 #: fame-lahjoitukset.php
@@ -206,8 +206,8 @@ msgid "Send donations to the staging/test environment for testing."
 msgstr "Lähetä lahjoitukset testausta varten testiympäristöön."
 
 #: src/Settings.php:61
-msgid "Fame lahjoitukset settings"
-msgstr "Fame lahjoitukset -asetukset"
+msgid "Lahjoitin.fi settings"
+msgstr "Lahjoitin.fi -asetukset"
 
 #: src/Settings.php:62
 msgid "Lahjoitukset"
@@ -742,8 +742,8 @@ msgstr "Yhteystietolomake"
 
 #: build/Blocks/contact-form/block.json src/Blocks/contact-form/block.json
 msgctxt "block description"
-msgid "Gutenberg block for Fame lahjoitukset backend."
-msgstr "Gutenberg-lohko Fame lahjoitukset -backendille."
+msgid "Gutenberg block for Lahjoitin.fi backend."
+msgstr "Gutenberg-lohko Lahjoitin.fi -backendille."
 
 #: build/Blocks/donation-amounts/block.json
 #: src/Blocks/donation-amounts/block.json
