@@ -12,7 +12,7 @@ const campaign = {
 	donor_count: 12,
 	external_amount: '0.00',
 	external_donor_count: 0,
-	end_date: null,
+	end_date: '2026-12-31',
 	is_closed: false,
 }
 
@@ -46,21 +46,41 @@ test.describe('campaign progress', () => {
 
 		const postId = await editor.publishPost()
 
-		let respond = { status: 200, json: [campaign] as unknown }
-		await page.route('**/campaigns/e2e-ok', route => route.fulfill(respond))
+		// Hold the response so the loading layout can be measured without a timer.
+		let release!: () => void
+		const ready = new Promise<void>(resolve => {
+			release = resolve
+		})
+		await page.route('**/campaigns/e2e-ok', async route => {
+			await ready
+			await route.fulfill({ json: [campaign] })
+		})
 		await page.goto(`/?p=${postId}`)
 
 		const progress = page.locator('form.fame-form .fame-progress')
+		const skeleton = progress.locator('.fame-progress__skeleton')
+		await expect(skeleton).toHaveAttribute('aria-hidden', 'true')
+		await expect(skeleton.locator('.fame-progress__bar')).toBeVisible()
+		await expect(progress.getByRole('progressbar')).toHaveCount(0)
+		const height = () => progress.evaluate(el => el.getBoundingClientRect().height)
+		const loadingHeight = await height()
+		release()
+
 		await expect(progress.getByText('Spring campaign')).toBeVisible()
+		await expect(skeleton).toHaveCount(0)
+		expect(Math.abs((await height()) - loadingHeight)).toBeLessThan(1)
 		await expect(progress.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25')
-		await expect(progress.getByText('Raised: €250 / €1,000')).toBeVisible()
+		await expect(progress.getByText('€250', { exact: true })).toBeVisible()
+		await expect(progress.getByText('of €1,000 raised')).toBeVisible()
+		await expect(progress.getByText('25%')).toBeVisible()
 		await expect(progress.getByText('12 donors')).toBeVisible()
+		await expect(progress.getByText('Ends 31 Dec 2026')).toBeVisible()
 		await page.locator('.fame-form-container').screenshot({
 			path: 'tests/e2e/artifacts/campaign-progress.png',
 		})
 
 		// The form stays usable when the numbers are not available.
-		respond = { status: 500, json: {} }
+		await page.route('**/campaigns/e2e-ok', route => route.fulfill({ status: 500 }))
 		await page.reload()
 		await expect(progress).toBeHidden()
 		await expect(page.locator('form.fame-form button[type="submit"]')).toBeVisible()

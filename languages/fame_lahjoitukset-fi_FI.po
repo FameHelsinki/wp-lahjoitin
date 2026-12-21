@@ -1061,12 +1061,12 @@ msgstr "Kampanjoita ei voitu ladata."
 msgid "Raised: %s"
 msgstr "Kerätty: %s"
 
-#. translators: %1$s: amount raised, %2$s: goal amount
+#. translators: %s: goal amount, after the amount raised
 #: build/Blocks/campaign-progress/index.js:3
 #: build/Blocks/campaign-progress/view.js:3
 #, js-format
-msgid "Raised: %1$s / %2$s"
-msgstr "Kerätty: %1$s / %2$s"
+msgid "of %s raised"
+msgstr "tavoite %s"
 
 #. translators: %s: number of donors
 #: build/Blocks/campaign-progress/index.js:4
@@ -1086,8 +1086,8 @@ msgstr "Kampanja on päättynyt"
 #: build/Blocks/campaign-progress/index.js:5
 #: build/Blocks/campaign-progress/view.js:5
 #, js-format
-msgid "Last day: %s"
-msgstr "Viimeinen päivä: %s"
+msgid "Ends %s"
+msgstr "Päättyy %s"
 
 #. translators: 1: campaign name, 2: campaign machine name
 #: build/Blocks/campaign-progress/index.js:6

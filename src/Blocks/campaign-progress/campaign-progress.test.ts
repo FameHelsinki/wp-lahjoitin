@@ -49,10 +49,12 @@ describe('renderProgress', () => {
 		renderProgress(root, campaign, all)
 
 		expect(text(root, 'name')).toBe('Spring <b>2026</b>')
-		expect(text(root, 'amounts')).toBe('Raised: €250.50 / €1,000')
+		expect(text(root, 'raised')).toBe('€250.50')
+		expect(text(root, 'goal')).toBe('of €1,000 raised')
 		expect(text(root, 'percent')).toBe('25%')
 		expect(text(root, 'donors')).toBe('1 donor')
-		expect(text(root, 'end-date')).toBe('Last day: December 31, 2026')
+		expect(text(root, 'end-date')).toBe('Ends 31 Dec 2026')
+		expect(root.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(2)
 		expect(root.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('25')
 	})
 
@@ -61,7 +63,39 @@ describe('renderProgress', () => {
 		renderProgress(root, { ...campaign, current_amount: '1500.00' }, all)
 
 		expect(text(root, 'percent')).toBe('150%')
-		expect(root.querySelector<HTMLElement>('.fame-progress__fill')?.style.width).toBe('100%')
+		expect(root.querySelector('[role="progressbar"]')?.getAttribute('aria-valuetext')).toBe(
+			'150%'
+		)
+		expect(root.querySelector<HTMLElement>('.fame-progress__fill')?.style.inlineSize).toBe(
+			'100%'
+		)
+	})
+
+	it('keeps the percentage and date independent of the amounts and donor count', () => {
+		document.documentElement.lang = 'fi-FI'
+		const root = document.createElement('div')
+		renderProgress(root, campaign, { ...all, showAmounts: false, showDonors: false })
+
+		expect(text(root, 'amounts')).toBeUndefined()
+		expect(text(root, 'percent')).toMatch(/25\s%/)
+		expect(text(root, 'donors')).toBeUndefined()
+		expect(text(root, 'end-date')).toBe('Ends 31.12.2026')
+	})
+
+	it('keeps a named bar without empty rows when all display options are off', () => {
+		const root = document.createElement('div')
+		renderProgress(root, campaign, {
+			showName: false,
+			showAmounts: false,
+			showPercent: false,
+			showDonors: false,
+			showEndDate: false,
+		})
+
+		expect(root.childElementCount).toBe(1)
+		expect(root.querySelector('[role="progressbar"]')?.getAttribute('aria-label')).toBe(
+			campaign.name
+		)
 	})
 
 	it('shows only the amount raised without a goal', () => {

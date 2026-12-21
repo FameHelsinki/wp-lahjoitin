@@ -42,7 +42,7 @@ final class BlocksTest extends WP_UnitTestCase
         $this->assertStringContainsString('backend_url', (string) $data);
     }
 
-    public function testCampaignProgressRendersShellForTheViewScript(): void
+    public function testCampaignProgressPlaceholderRespectsDisplayOptions(): void
     {
         $block = WP_Block_Type_Registry::get_instance()->get_registered('famehelsinki/campaign-progress');
         $viewScript = reset($block->view_script_handles);
@@ -56,6 +56,10 @@ final class BlocksTest extends WP_UnitTestCase
         $options = json_decode((string) $html->get_attribute('data-options'), true);
         $this->assertFalse($options['showName']);
         $this->assertTrue($options['showAmounts']);
+
+        $this->assertTrue($html->next_tag(['class_name' => 'fame-progress__skeleton']));
+        $this->assertSame('true', $html->get_attribute('aria-hidden'));
+        $this->assertFalse($html->next_tag(['class_name' => 'fame-progress__name']));
     }
 
     public function testCampaignProgressIsNotRenderedWithoutCampaign(): void

@@ -39,15 +39,37 @@ function formatEuros(value: string, locale?: string): string {
 
 function formatDate(value: string, locale?: string): string {
 	// The date has no time. Parse and format it in UTC to keep the same day.
-	return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(
-		new Date(`${value}T00:00:00Z`)
-	)
+	const english = locale?.split('-')[0] === 'en'
+	return new Intl.DateTimeFormat(english ? 'en-GB' : locale, {
+		day: 'numeric',
+		month: english ? 'short' : 'numeric',
+		year: 'numeric',
+		timeZone: 'UTC',
+	}).format(new Date(`${value}T00:00:00Z`))
 }
 
 function element(name: string, text = ''): HTMLDivElement {
 	const node = document.createElement('div')
 	node.className = `fame-progress__${name}`
 	node.textContent = text
+	return node
+}
+
+function detail(name: 'donors' | 'end-date', text: string): HTMLDivElement {
+	const node = element(name, text)
+	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+	svg.setAttribute('viewBox', '0 0 24 24')
+	svg.setAttribute('aria-hidden', 'true')
+	svg.setAttribute('focusable', 'false')
+	const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+	path.setAttribute(
+		'd',
+		name === 'donors'
+			? 'M5.5 7.5a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0ZM2 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 4a3.5 3.5 0 0 1 0 7M18 14a4 4 0 0 1 3.5 4v2'
+			: 'M6 5h12a2.5 2.5 0 0 1 2.5 2.5v11A2.5 2.5 0 0 1 18 21H6a2.5 2.5 0 0 1-2.5-2.5v-11A2.5 2.5 0 0 1 6 5ZM7.5 3v4m9-4v4M3.5 10h17'
+	)
+	svg.append(path)
+	node.prepend(svg)
 	return node
 }
 
@@ -59,9 +81,41 @@ export function renderProgress(
 ): void {
 	const locale = pageLocale()
 	const percent = progressPercent(campaign)
+	const percentage =
+		percent === null
+			? ''
+			: new Intl.NumberFormat(locale, { style: 'percent' }).format(percent / 100)
 	const nodes: HTMLElement[] = []
 
 	if (options.showName) nodes.push(element('name', campaign.name))
+
+	const summary = element('summary')
+	if (options.showAmounts) {
+		const raised = formatEuros(campaign.current_amount, locale)
+		const target = percent === null ? null : campaign.target_amount
+		const amounts = element('amounts')
+		const total = target
+			? raised
+			: /* translators: %s: amount of money */
+				sprintf(__('Raised: %s', 'fame_lahjoitukset'), raised)
+		amounts.append(element('raised', total))
+		if (target) {
+			const goal = sprintf(
+				/* translators: %s: goal amount, after the amount raised */
+				__('of %s raised', 'fame_lahjoitukset'),
+				formatEuros(target, locale)
+			)
+			amounts.append(element('goal', goal))
+		}
+		summary.append(amounts)
+	}
+	if (options.showPercent && percentage) {
+		const label = element('percent', percentage)
+		// The progress bar already announces the percentage.
+		label.setAttribute('aria-hidden', 'true')
+		summary.append(label)
+	}
+	if (summary.childElementCount) nodes.push(summary)
 
 	if (percent !== null) {
 		const value = Math.min(percent, 100)
@@ -71,37 +125,17 @@ export function renderProgress(
 		bar.setAttribute('aria-valuemin', '0')
 		bar.setAttribute('aria-valuemax', '100')
 		bar.setAttribute('aria-valuenow', String(value))
+		bar.setAttribute('aria-valuetext', percentage)
 		const fill = element('fill')
-		fill.style.width = `${value}%`
+		fill.style.inlineSize = `${value}%`
 		bar.append(fill)
 		nodes.push(bar)
 	}
 
 	const details = element('details')
-	if (options.showAmounts) {
-		const raised = formatEuros(campaign.current_amount, locale)
-		details.append(
-			element(
-				'amounts',
-				percent === null || campaign.target_amount === null
-					? /* translators: %s: amount of money */
-						sprintf(__('Raised: %s', 'fame_lahjoitukset'), raised)
-					: sprintf(
-							/* translators: %1$s: amount raised, %2$s: goal amount */
-							__('Raised: %1$s / %2$s', 'fame_lahjoitukset'),
-							raised,
-							formatEuros(campaign.target_amount, locale)
-						)
-			)
-		)
-	}
-	if (options.showPercent && percent !== null) {
-		const text = new Intl.NumberFormat(locale, { style: 'percent' }).format(percent / 100)
-		details.append(element('percent', text))
-	}
 	if (options.showDonors) {
 		details.append(
-			element(
+			detail(
 				'donors',
 				sprintf(
 					/* translators: %s: number of donors */
@@ -113,13 +147,13 @@ export function renderProgress(
 	}
 	if (options.showEndDate && campaign.end_date) {
 		details.append(
-			element(
+			detail(
 				'end-date',
 				campaign.is_closed
 					? __('The campaign has ended', 'fame_lahjoitukset')
 					: sprintf(
 							/* translators: %s: last day of the campaign */
-							__('Last day: %s', 'fame_lahjoitukset'),
+							__('Ends %s', 'fame_lahjoitukset'),
 							formatDate(campaign.end_date, locale)
 						)
 			)

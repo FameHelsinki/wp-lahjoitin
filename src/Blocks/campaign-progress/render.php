@@ -7,7 +7,7 @@ defined('ABSPATH') || exit;
 /**
  * render.php for famehelsinki/campaign-progress
  *
- * Renders an empty shell. The view script gets the numbers from the backend, so
+ * Reserves the enabled rows. The view script gets the numbers from the backend, so
  * a full-page cache in front of WordPress cannot freeze them.
  *
  * @var array<string, mixed>|null $attributes
@@ -32,4 +32,34 @@ $wrapper_attrs = get_block_wrapper_attributes([
 ]);
 
 ?>
-<div <?php echo $wrapper_attrs; ?>></div>
+<div <?php echo $wrapper_attrs; ?>>
+  <div class="fame-progress__skeleton" aria-hidden="true">
+    <?php if ($options['showName']) : ?>
+      <div class="fame-progress__name"></div>
+    <?php endif; ?>
+    <?php if ($options['showAmounts'] || $options['showPercent']) : ?>
+      <div class="fame-progress__summary">
+        <?php if ($options['showAmounts']) : ?>
+          <div class="fame-progress__amounts">
+            <div class="fame-progress__raised"></div>
+            <div class="fame-progress__goal"></div>
+          </div>
+        <?php endif; ?>
+        <?php if ($options['showPercent']) : ?>
+          <div class="fame-progress__percent"></div>
+        <?php endif; ?>
+      </div>
+    <?php endif; ?>
+    <div class="fame-progress__bar"></div>
+    <?php if ($options['showDonors'] || $options['showEndDate']) : ?>
+      <div class="fame-progress__details">
+        <?php if ($options['showDonors']) : ?>
+          <div class="fame-progress__donors"></div>
+        <?php endif; ?>
+        <?php if ($options['showEndDate']) : ?>
+          <div class="fame-progress__end-date"></div>
+        <?php endif; ?>
+      </div>
+    <?php endif; ?>
+  </div>
+</div>

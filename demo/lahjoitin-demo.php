@@ -73,7 +73,7 @@ function lahjoitin_demo_campaigns(): array
         'donor_count' => 284,
         'external_amount' => '0.00',
         'external_donor_count' => 0,
-        'end_date' => null,
+        'end_date' => '2027-12-31',
         'is_closed' => false,
     ]];
 }
