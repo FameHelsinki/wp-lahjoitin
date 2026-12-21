@@ -1060,153 +1060,141 @@ msgstr "Allmänt"
 msgid "Webhooks"
 msgstr "Webhooks"
 
-#: src/Webhooks/Admin.php:85
+#: src/Webhooks/Admin.php:69
 msgid "Webhook status"
 msgstr "Status för webhooks"
 
-#: src/Webhooks/Admin.php:87
+#: src/Webhooks/Admin.php:71
 msgid "Endpoint URL"
 msgstr "Mottagarens URL"
 
-#: src/Webhooks/Admin.php:91
+#: src/Webhooks/Admin.php:75
 msgid "Copied"
 msgstr "Kopierad"
 
-#: src/Webhooks/Admin.php:92
+#: src/Webhooks/Admin.php:76
 msgid "Copy URL"
 msgstr "Kopiera URL"
 
-#: src/Webhooks/Admin.php:97
+#: src/Webhooks/Admin.php:81
 msgid "Organization slug"
 msgstr "Organisationsslug"
 
-#: src/Webhooks/Admin.php:98
+#: src/Webhooks/Admin.php:82
 msgid "Not configured"
 msgstr "Inte konfigurerad"
 
-#: src/Webhooks/Admin.php:101
+#: src/Webhooks/Admin.php:85
 msgid "Signing secret"
 msgstr "Signeringshemlighet"
 
-#: src/Webhooks/Admin.php:105
+#: src/Webhooks/Admin.php:89
 msgid "Configured"
 msgstr "Konfigurerad"
 
-#: src/Webhooks/Admin.php:106
+#: src/Webhooks/Admin.php:90
 msgid "Missing or invalid"
 msgstr "Saknas eller är ogiltig"
 
-#: src/Webhooks/Admin.php:110
+#: src/Webhooks/Admin.php:94
 msgid "Registered listeners"
 msgstr "Registrerade lyssnare"
 
-#: src/Webhooks/Admin.php:113
+#: src/Webhooks/Admin.php:97
 msgid "Listeners are loaded when the webhook receiver is enabled."
 msgstr "Lyssnarna laddas när webhook-mottagaren aktiveras."
 
-#: src/Webhooks/Admin.php:115
+#: src/Webhooks/Admin.php:99
 msgid "Listener registration failed. Check for duplicate or invalid listener names and invalid event types."
 msgstr "Det gick inte att registrera lyssnarna. Kontrollera att namnen och händelsetyperna är giltiga och att varje namn är unikt för sin händelsetyp."
 
-#: src/Webhooks/Admin.php:117
+#: src/Webhooks/Admin.php:101
 msgid "No listeners registered. Listeners are provided by other plugins or custom code on this site."
 msgstr "Inga lyssnare är registrerade. Lyssnare registreras av andra tillägg eller av egen kod på webbplatsen."
 
-#: src/Webhooks/Admin.php:154
+#: src/Webhooks/Admin.php:138
 msgid "Webhook settings"
 msgstr "Webhook-inställningar"
 
-#: src/Webhooks/Admin.php:162
+#: src/Webhooks/Admin.php:145
 msgid "Enable webhook receiver"
 msgstr "Aktivera webhookmottagaren"
 
-#: src/Webhooks/Admin.php:168
+#: src/Webhooks/Admin.php:155
 msgid "New signing secret"
 msgstr "Ny signeringshemlighet"
 
-#: src/Webhooks/Admin.php:171
+#: src/Webhooks/Admin.php:160
 msgid "Leave blank to keep the current secret."
 msgstr "Lämna fältet tomt för att behålla den nuvarande signeringshemligheten."
 
-#: src/Webhooks/Admin.php:178
-msgid "Enter campaign identifiers separated by commas. With no campaigns selected and the next setting off, all campaigns are accepted."
-msgstr "Ange kampanjidentifierare separerade med kommatecken. Alla kampanjer godtas om kampanjlistan är tom och nästa alternativ är avmarkerat."
-
-#: src/Webhooks/Admin.php:182
-msgid "Include donations without a campaign"
-msgstr "Inkludera donationer utan kampanj"
-
-#: src/Webhooks/Admin.php:185
-msgid "Leave the campaign list empty and select this option to accept only events explicitly marked as having no campaign."
-msgstr "Lämna kampanjlistan tom och markera det här alternativet för att bara godta händelser som uttryckligen har markerats som utan kampanj."
-
 #. translators: %s: source of the webhook setting.
-#: src/Webhooks/Admin.php:214
+#: src/Webhooks/Admin.php:173
 #, php-format
 msgid "Managed by %s."
 msgstr "Styrs av %s."
 
-#: src/Webhooks/Admin.php:231
+#: src/Webhooks/Admin.php:186
 msgid "Recent webhook events"
 msgstr "Senaste webhookhändelser"
 
-#: src/Webhooks/Admin.php:233
+#: src/Webhooks/Admin.php:188
 msgid "No webhook events recorded."
 msgstr "Inga webhookhändelser har registrerats."
 
-#: src/Webhooks/Admin.php:238
+#: src/Webhooks/Admin.php:193
 msgid "Received (UTC)"
 msgstr "Mottagen (UTC)"
 
-#: src/Webhooks/Admin.php:239
+#: src/Webhooks/Admin.php:194
 msgid "Event ID"
 msgstr "Händelse-ID"
 
-#: src/Webhooks/Admin.php:240
+#: src/Webhooks/Admin.php:195
 msgid "Type"
 msgstr "Typ"
 
-#: src/Webhooks/Admin.php:241
+#: src/Webhooks/Admin.php:196
 msgid "Status"
 msgstr "Status"
 
-#: src/Webhooks/Admin.php:262
+#: src/Webhooks/Admin.php:217
 msgid "Webhook settings saved."
 msgstr "Webhook-inställningarna har sparats."
 
-#: src/Webhooks/Admin.php:263
+#: src/Webhooks/Admin.php:218
 msgid "Could not save the webhook settings."
 msgstr "Det gick inte att spara webhook-inställningarna."
 
-#: src/Webhooks/Admin.php:264
+#: src/Webhooks/Admin.php:219
 msgid "Enter a valid Lahjoitin signing secret."
 msgstr "Ange en giltig signeringshemlighet för Lahjoitin."
 
-#: src/Webhooks/Admin.php:281
+#: src/Webhooks/Admin.php:236
 msgid "PHP constant"
 msgstr "PHP-konstanten"
 
-#: src/Webhooks/Admin.php:282
+#: src/Webhooks/Admin.php:237
 msgid "environment variable"
 msgstr "miljövariabeln"
 
-#: src/Webhooks/Admin.php:283
+#: src/Webhooks/Admin.php:238
 msgid "WordPress settings"
 msgstr "WordPress-inställningarna"
 
-#: src/Webhooks/Admin.php:290
+#: src/Webhooks/Admin.php:245
 msgid "Done"
 msgstr "Slutförd"
 
-#: src/Webhooks/Admin.php:291
+#: src/Webhooks/Admin.php:246
 msgid "Failed"
 msgstr "Misslyckad"
 
-#: src/Webhooks/Admin.php:292
+#: src/Webhooks/Admin.php:247
 msgid "Ignored"
 msgstr "Ignorerad"
 
-#: src/Webhooks/Admin.php:326
+#: src/Webhooks/Admin.php:281
 msgid "You cannot manage webhook settings."
 msgstr "Du har inte behörighet att hantera webhook-inställningarna."
 
@@ -1233,15 +1221,15 @@ msgstr "Webhookens organisation stämmer inte överens med inställningarna."
 #~ msgid "Donation provider"
 #~ msgstr "Donationsleverantör"
 
-#: src/Webhooks/Admin.php:293
+#: src/Webhooks/Admin.php:248
 msgid "Pending"
 msgstr "Väntar på behandling"
 
-#: src/Webhooks/Admin.php:294
+#: src/Webhooks/Admin.php:249
 msgid "Started (outcome unconfirmed)"
 msgstr "Påbörjad (resultatet är obekräftat)"
 
-#: src/Webhooks/Receiver.php:113
+#: src/Webhooks/Receiver.php:115
 msgid "No webhook listeners are registered."
 msgstr "Inga webhook-lyssnare är registrerade."
 

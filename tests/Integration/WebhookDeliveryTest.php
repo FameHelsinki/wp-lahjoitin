@@ -16,7 +16,7 @@ use WP_Error;
 use WP_REST_Request;
 use function Fame\WordPress\Lahjoitukset\Webhooks\is_webhook_request;
 
-/** Covers authentication, routing, campaign selection and the metadata retained on delivery. */
+/** Covers authentication, routing and the metadata retained on delivery. */
 final class WebhookDeliveryTest extends WebhookTestCase
 {
     public function testDisabledReceiverDoesNotExposeRoute(): void
@@ -190,41 +190,7 @@ final class WebhookDeliveryTest extends WebhookTestCase
         self::assertSame([self::DONOR_EMAIL], $received);
     }
 
-    public function testCampaignRulesDistinguishNullFromMissingAndPreserveCase(): void
-    {
-        $this->receiver->register();
-        $handled = [];
-        $this->registry->listen('*', 'test.campaign', static function (Event $event) use (&$handled): void {
-            $handled[] = $event->id();
-        });
-        $this->options[Config::CAMPAIGNS] = ["Keva\u{0308}t", 'Talviyö', "\u{FEFF}Kevät 2026\u{00A0}"];
-        $this->options[Config::INCLUDE_UNCAMPAIGNED] = '1';
-        // Each delivery has the same event type, including those with no campaign field.
-        $cases = [
-            'normalized-setting' => [['campaign' => 'Kevät'], 'processed'],
-            'normalized-event' => [['campaign' => "Talviyo\u{0308}"], 'processed'],
-            'pasted-setting' => [['campaign' => 'Kevät 2026'], 'processed'],
-            'different-case' => [['campaign' => 'kevät'], 'ignored'],
-            'other' => [['campaign' => 'kesä'], 'ignored'],
-            'no-campaign' => [['campaign' => null], 'processed'],
-            'unknown-campaign' => [[], 'ignored'],
-        ];
-        foreach ($cases as $id => [$data, $expected]) {
-            $response = $this->deliver($this->body($id, $data));
-            self::assertSame(200, $response->get_status());
-            self::assertSame($expected, $response->get_data()['status'], $id);
-        }
-
-        $this->options[Config::CAMPAIGNS] = [];
-        self::assertSame('ignored', $this->deliver($this->body('named', ['campaign' => 'Kevät']))->get_data()['status']);
-        self::assertSame('processed', $this->deliver($this->body('only-null', ['campaign' => null]))->get_data()['status']);
-        $this->options[Config::INCLUDE_UNCAMPAIGNED] = '0';
-        self::assertSame('processed', $this->deliver($this->body('unrestricted', type: 'recurring_donation.cancelled'))->get_data()['status']);
-        self::assertSame(['normalized-setting', 'normalized-event', 'pasted-setting', 'no-campaign', 'only-null', 'unrestricted'], $handled);
-        self::assertEqualsCanonicalizing($handled, array_column($this->store->recentEvents('test-org'), 'event_id'));
-    }
-
-    public function testEventTypeSubscriptionsBelongToDashboardAndSecretsStayWriteOnly(): void
+    public function testAdminShowsDeliveriesWithoutExposingTheSecretOrFilterSettings(): void
     {
         $this->registry->listen('recurring_donation.updated', 'updates', static function (): void {});
         $this->receiver->register();
@@ -233,7 +199,10 @@ final class WebhookDeliveryTest extends WebhookTestCase
 
         $html = $this->renderAdmin();
         self::assertStringContainsString('event-from-dashboard', $html);
-        self::assertStringContainsString(Config::CAMPAIGNS, $html);
+        self::assertStringContainsString(Config::ENABLED, $html);
+        self::assertStringContainsString(Config::SECRET, $html);
+        self::assertStringNotContainsString('name="fame_lahjoitukset_webhooks_campaigns"', $html);
+        self::assertStringNotContainsString('name="fame_lahjoitukset_webhooks_include_uncampaigned"', $html);
         self::assertStringNotContainsString('name="fame_lahjoitukset_webhooks_event_types"', $html);
         self::assertStringNotContainsString(self::SECRET, $html);
     }

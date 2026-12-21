@@ -13,9 +13,8 @@ require_once __DIR__ . '/src/Webhooks/Store.php';
 $deleteWebhookData = static function (): void {
     wp_clear_scheduled_hook(Store::CLEANUP_HOOK);
     (new Store())->drop();
-    foreach ([Config::ENABLED, Config::SECRET, Config::CAMPAIGNS, Config::INCLUDE_UNCAMPAIGNED] as $option) {
-        delete_option($option);
-    }
+    delete_option(Config::ENABLED);
+    delete_option(Config::SECRET);
 };
 
 if (is_multisite()) {

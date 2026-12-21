@@ -40,34 +40,18 @@ final class Admin
         self::authorize(self::SAVE);
 
         $secret = self::postedText(Config::SECRET);
-        if (!$this->locked(Config::SECRET) && $secret !== '' && !Config::validSecret($secret)) {
-            $this->redirect('invalid-secret');
-        }
-
         if (!$this->locked(Config::SECRET) && $secret !== '') {
+            if (!Config::validSecret($secret)) {
+                $this->redirect('invalid-secret');
+            }
             $this->saveSecret($secret);
         }
 
-        $options = [
-            Config::CAMPAIGNS => Config::parseCampaigns(self::postedText(Config::CAMPAIGNS)),
-            Config::INCLUDE_UNCAMPAIGNED => self::postedText(Config::INCLUDE_UNCAMPAIGNED) === '1' ? '1' : '',
-        ];
-        // When switching to campaignless only, set the checkbox before clearing
-        // the list. An empty list with the checkbox off accepts all campaigns.
-        if ($options[Config::CAMPAIGNS] === []) {
-            $options = array_reverse($options);
-        }
-        // Disable before changing the scope, or enable only after verifying it.
-        $options = self::postedText(Config::ENABLED) === '1'
-            ? $options + [Config::ENABLED => '1']
-            : [Config::ENABLED => ''] + $options;
-        foreach ($options as $option => $value) {
-            if ($this->locked($option)) {
-                continue;
-            }
+        if (!$this->locked(Config::ENABLED)) {
+            $enabled = self::postedText(Config::ENABLED) === '1' ? '1' : '';
             // update_option() also returns false for an unchanged setting.
-            update_option($option, $value, false);
-            if (get_option($option) !== $value) {
+            update_option(Config::ENABLED, $enabled, false);
+            if (get_option(Config::ENABLED) !== $enabled) {
                 $this->redirect('save-failed');
             }
         }
@@ -156,70 +140,41 @@ final class Admin
             <input type="hidden" name="action" value="<?php echo esc_attr(self::SAVE); ?>">
             <?php wp_nonce_field(self::SAVE); ?>
             <table class="form-table" role="presentation">
-                <?php
-                $this->field(
-                    Config::ENABLED,
-                    __('Enable webhook receiver', 'fame_lahjoitukset'),
-                    'checkbox',
-                    $this->config->enabled()
-                );
-                $this->field(
-                    Config::SECRET,
-                    __('New signing secret', 'fame_lahjoitukset'),
-                    'password',
-                    '',
-                    __('Leave blank to keep the current secret.', 'fame_lahjoitukset')
-                );
-                $this->field(
-                    Config::CAMPAIGNS,
-                    __('Campaigns', 'fame_lahjoitukset'),
-                    'text',
-                    implode(', ', $this->config->campaigns()),
-                    __('Enter campaign identifiers separated by commas. With no campaigns selected and the next setting off, all campaigns are accepted.', 'fame_lahjoitukset')
-                );
-                $this->field(
-                    Config::INCLUDE_UNCAMPAIGNED,
-                    __('Include donations without a campaign', 'fame_lahjoitukset'),
-                    'checkbox',
-                    $this->config->includeUncampaigned(),
-                    __('Leave the campaign list empty and select this option to accept only events explicitly marked as having no campaign.', 'fame_lahjoitukset')
-                );
-                ?>
+                <tr>
+                    <th scope="row">
+                        <label for="<?php echo esc_attr(Config::ENABLED); ?>"><?php esc_html_e('Enable webhook receiver', 'fame_lahjoitukset'); ?></label>
+                    </th>
+                    <td>
+                        <input type="checkbox" id="<?php echo esc_attr(Config::ENABLED); ?>" name="<?php echo esc_attr(Config::ENABLED); ?>"
+                            value="1" <?php checked($this->config->enabled()); ?> <?php disabled($this->locked(Config::ENABLED)); ?>>
+                        <?php $this->renderDescription(Config::ENABLED); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">
+                        <label for="<?php echo esc_attr(Config::SECRET); ?>"><?php esc_html_e('New signing secret', 'fame_lahjoitukset'); ?></label>
+                    </th>
+                    <td>
+                        <input type="password" id="<?php echo esc_attr(Config::SECRET); ?>" name="<?php echo esc_attr(Config::SECRET); ?>"
+                            class="regular-text" autocomplete="new-password" <?php disabled($this->locked(Config::SECRET)); ?>>
+                        <?php $this->renderDescription(Config::SECRET, __('Leave blank to keep the current secret.', 'fame_lahjoitukset')); ?>
+                    </td>
+                </tr>
             </table>
             <?php submit_button(); ?>
         </form>
         <?php
     }
 
-    private function field(string $id, string $label, string $type, string|bool $value, string $description = ''): void
+    private function renderDescription(string $option, string $description = ''): void
     {
-        $locked = $this->locked($id);
-        ?>
-        <tr>
-            <th scope="row"><label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label></th>
-            <td>
-                <input id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($id); ?>"
-                    type="<?php echo esc_attr($type); ?>" <?php disabled($locked); ?>
-                    <?php if ($type === 'checkbox') : ?>
-                        value="1" <?php checked($value === true); ?>
-                    <?php else : ?>
-                        class="regular-text" value="<?php echo esc_attr((string) $value); ?>"
-                        <?php if ($type === 'password') : ?>autocomplete="new-password"<?php endif; ?>
-                    <?php endif; ?>
-                >
-                <?php if ($locked) : ?>
-                    <p class="description">
-                        <?php
-                        /* translators: %s: source of the webhook setting. */
-                        printf(esc_html__('Managed by %s.', 'fame_lahjoitukset'), esc_html($this->sourceLabel($id)));
-                        ?>
-                    </p>
-                <?php elseif ($description !== '') : ?>
-                    <p class="description"><?php echo esc_html($description); ?></p>
-                <?php endif; ?>
-            </td>
-        </tr>
-        <?php
+        if ($this->locked($option)) {
+            /* translators: %s: source of the webhook setting. */
+            $description = sprintf(__('Managed by %s.', 'fame_lahjoitukset'), $this->sourceLabel($option));
+        }
+        if ($description !== '') {
+            printf('<p class="description">%s</p>', esc_html($description));
+        }
     }
 
     /**

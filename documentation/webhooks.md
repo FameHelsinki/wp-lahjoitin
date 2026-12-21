@@ -17,12 +17,6 @@ PHP constants override environment variables, which override the WordPress setti
 | --- | --- |
 | `FAME_LAHJOITUKSET_WEBHOOKS_ENABLED` | Boolean, off by default |
 | `FAME_LAHJOITUKSET_WEBHOOKS_SECRET` | Signing secret for this endpoint |
-| `FAME_LAHJOITUKSET_WEBHOOKS_CAMPAIGNS` | Comma-separated campaign identifiers |
-| `FAME_LAHJOITUKSET_WEBHOOKS_INCLUDE_UNCAMPAIGNED` | Boolean, off by default |
-
-Enter campaign identifiers directly in WordPress, using the same case as the form. A blank list with **Include donations without a campaign** off accepts all campaigns. Select the checkbox to include events with an explicit `data.campaign: null`, either alone or alongside named campaigns. A campaign-filtered receiver skips events with a missing campaign field. Each Dashboard endpoint subscribed to the event type receives the full event.
-
-Campaign changes apply to new events. While WordPress retains a receipt, a redelivery of that event continues with the listeners selected when it was first accepted, even if its campaign has since been removed.
 
 ## Events
 
@@ -40,12 +34,18 @@ Use a unique name per event type, such as `site.thank_you_email`. Start with a l
 
 WordPress records the matching listener names when it first accepts an event. Enabling a CRM plugin later does not add its listener to that receipt. Keep each listener registered under its original name until its work is complete. If an unfinished listener is missing or renamed, WordPress returns `503` on redelivery.
 
+Each subscribed endpoint receives the full event. Each listener decides which campaigns to handle. This example sends a thank-you email only for `testikampanja`.
+
 ```php
 use Fame\WordPress\Lahjoitukset\Webhooks\Event;
 use Fame\WordPress\Lahjoitukset\Webhooks\Registry;
 
 add_action('fame_lahjoitukset_webhooks/register', static function (Registry $registry): void {
     $registry->listen('donation.completed', 'site.thank_you_email', static function (Event $event): void {
+        if ($event->getCampaign() !== 'testikampanja') {
+            return;
+        }
+
         $email = $event->get('donor.email');
         if (!is_string($email) || $email === '' || $event->get('_lahjoitin_test') === true) {
             return;
@@ -58,7 +58,9 @@ add_action('fame_lahjoitukset_webhooks/register', static function (Registry $reg
 });
 ```
 
-Return early to skip an event, for example when a campaign lacks a required prefix. Leave the HTTP response to the receiver. Avoid printing output or calling `exit` or `wp_send_json()`.
+`$event->getCampaign()` returns the campaign identifier exactly as sent, or `null`. The comparison above is case-sensitive. Use `$event->hasCampaign()` to distinguish an explicit `null` (no campaign) from an omitted field (unknown campaign).
+
+An early return marks only that listener as done. Other listeners still run. Leave the HTTP response to the receiver. Avoid printing output or calling `exit` or `wp_send_json()`.
 
 A listener signals failure by returning a `WP_Error` or throwing an exception. A plain `false` counts as success, so the example turns a failed `wp_mail()` call into an exception. Use the event ID as an idempotency key in the connected system whenever possible. A slow integration can use its own queue and return success once it has durably saved the work.
 
@@ -70,9 +72,9 @@ On redelivery, WordPress retries a listener marked `failed` and skips listeners 
 
 | HTTP result | Meaning |
 | --- | --- |
-| `200 processed` | All matching listeners succeeded |
+| `200 processed` | All matching listeners finished, including any that returned early |
 | `200 duplicate` | This event was already processed |
-| `200 ignored` | The campaign settings excluded the event or the site's listeners handle other event types |
+| `200 ignored` | The site's registered listeners handle other event types |
 | `400`, `401`, `409`, `413` | Invalid event, invalid or expired signature, wrong organization, or body over 64 KiB |
 | `503` | The receiver could not confirm completion, including when no listeners are registered |
 

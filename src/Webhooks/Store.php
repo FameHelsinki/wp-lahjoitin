@@ -85,25 +85,6 @@ final class Store
     }
 
     /**
-     * @return array<string,string>|null|false The original listener states, null for a new event, or false on a storage error.
-     */
-    public function existing(Event $event): array|null|false
-    {
-        // Check the writer: a missing row on a lagging replica cannot justify a permanent 200 ignored.
-        // Toggle only the receipt's unused token so even a reissued UPDATE counts a matched row.
-        $sql = $this->db->prepare(
-            "UPDATE %i SET token = IF(token IS NULL, 'seen', NULL) WHERE event_key = %s AND listener = ''",
-            $this->table(), $this->key($event),
-        );
-        $matched = $this->withoutErrors(fn () => $this->db->query($sql));
-        return match ($matched) {
-            0 => null,
-            1 => $this->listenerStates($event),
-            default => false,
-        };
-    }
-
-    /**
      * Freeze the listener list on the first delivery. The empty listener name is reserved for
      * the event receipt. Inserting that row and all listener rows in one InnoDB statement
      * prevents overlapping first deliveries from combining two different listener lists.
@@ -129,20 +110,23 @@ final class Store
         // The following read confirms the receipt and its original listener list in either case.
         $this->withoutErrors(fn () => $this->db->query($sql));
 
-        return $this->listenerStates($event);
+        return $this->listenerStates($event) ?? false;
     }
 
-    /** @return array<string,string>|false */
-    private function listenerStates(Event $event): array|false
+    /** @return array<string,string>|null|false Listener states, null if no receipt was found, or false on a storage error. */
+    public function listenerStates(Event $event): array|null|false
     {
         $sql = $this->db->prepare(
             'SELECT listener, status FROM %i WHERE event_key = %s AND type = %s ORDER BY listener',
             $this->table(), $this->key($event), $event->type(),
         );
         $rows = $this->withoutErrors(fn () => $this->db->get_results($sql, ARRAY_A));
+        if ($rows === []) {
+            return $this->db->last_error === '' ? null : false;
+        }
         $states = array_column($rows ?? [], 'status', 'listener');
         if (($states[''] ?? null) !== 'receipt') {
-            // A lagging replica can miss the whole commit. Only an actual receipt proves an empty plan.
+            // Only an actual receipt proves an empty listener list.
             return false;
         }
         unset($states['']);

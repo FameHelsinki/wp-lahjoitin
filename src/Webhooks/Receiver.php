@@ -104,15 +104,15 @@ final class Receiver
         }
 
         $listeners = $this->registry->listenersFor($event->type());
-        $states = $this->store->install() ? $this->store->existing($event) : false;
+        $states = false;
+        if ($this->store->install()) {
+            // An empty registry may be temporary. Honor existing receipts without creating new ones.
+            $states = $this->registry->registered() === []
+                ? $this->store->listenerStates($event)
+                : $this->store->begin($event, array_keys($listeners));
+        }
         if ($states === null) {
-            if (!$this->config->accepts($event)) {
-                return $this->response('ignored');
-            }
-            if ($this->registry->registered() === []) {
-                return new WP_Error('listeners_unavailable', __('No webhook listeners are registered.', 'fame_lahjoitukset'), ['status' => 503]);
-            }
-            $states = $this->store->begin($event, array_keys($listeners));
+            return new WP_Error('listeners_unavailable', __('No webhook listeners are registered.', 'fame_lahjoitukset'), ['status' => 503]);
         }
         if ($states === false) {
             error_log('Lahjoitin Webhooks: receipt_storage_failed');

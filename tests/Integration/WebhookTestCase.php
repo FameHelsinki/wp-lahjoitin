@@ -39,8 +39,6 @@ abstract class WebhookTestCase extends WP_UnitTestCase
             'slug' => 'test-org',
             Config::ENABLED => '1',
             Config::SECRET => self::SECRET,
-            Config::CAMPAIGNS => [],
-            Config::INCLUDE_UNCAMPAIGNED => '0',
         ];
 
         $this->previousServer = $GLOBALS['wp_rest_server'] ?? null;

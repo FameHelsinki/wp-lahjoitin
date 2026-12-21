@@ -102,43 +102,55 @@ final class WebhookListenerTest extends WebhookTestCase
         $this->receiver->register();
         $body = $this->body('no-listeners');
 
-        self::assertSame(503, $this->deliver($body)->get_status());
+        $missing = $this->deliver($body);
+        self::assertSame(503, $missing->get_status());
+        self::assertSame('listeners_unavailable', $missing->get_data()['code']);
         self::assertSame([], $this->store->recentEvents('test-org'));
         $this->registry->listen('donation.completed', 'receipt', static function (): void {});
         self::assertSame(['status' => 'processed'], $this->deliver($body)->get_data());
+
+        $duplicate = $this->deliverWith($body, new Registry(), $this->store);
+        self::assertSame(200, $duplicate->get_status());
+        self::assertSame(['status' => 'duplicate'], $duplicate->get_data());
 
         $otherType = $this->deliver($this->body('unrelated', type: 'recurring_donation.updated'));
         self::assertSame(200, $otherType->get_status());
         self::assertSame(['status' => 'ignored'], $otherType->get_data());
     }
 
-    public function testCampaignFilterChangeAppliesToNewEventsAndPreservesAcceptedWork(): void
+    public function testListenersCanSelectCampaignsIndependently(): void
     {
-        $mailCalls = 0;
-        $crmCalls = 0;
-        $this->registry->listen('*', 'mail', static function () use (&$mailCalls): void {
-            ++$mailCalls;
+        $mail = [];
+        $received = [];
+        $this->registry->listen('donation.completed', 'campaign.mail', static function (Event $event) use (&$mail): void {
+            if ($event->getCampaign() !== 'testikampanja') {
+                return;
+            }
+            $mail[] = $event->id();
         });
-        $this->registry->listen('*', 'crm', static function () use (&$crmCalls): ?WP_Error {
-            return ++$crmCalls === 1 ? new WP_Error('offline') : null;
+        $this->registry->listen('*', 'crm', static function (Event $event) use (&$received): void {
+            $received[$event->id()] = [$event->hasCampaign(), $event->getCampaign()];
         });
         $this->receiver->register();
-        $this->options[Config::CAMPAIGNS] = ['spring'];
-        $data = ['campaign' => 'spring'];
-        $body = $this->body('accepted-in-spring', $data);
-        self::assertSame(503, $this->deliver($body)->get_status());
-        self::assertSame([1, 1], [$mailCalls, $crmCalls]);
 
-        $this->options[Config::CAMPAIGNS] = ['summer'];
-        $retry = $this->deliver($body);
-        self::assertSame(200, $retry->get_status());
-        self::assertSame(['status' => 'processed'], $retry->get_data());
-        self::assertSame([1, 2], [$mailCalls, $crmCalls]);
+        $other = $this->body('other', ['campaign' => 'testikampanja-tele']);
+        foreach ([
+            $this->body('match', ['campaign' => 'testikampanja']),
+            $other,
+            $this->body('none', ['campaign' => null]),
+            $this->body('missing', type: 'recurring_donation.updated'),
+        ] as $body) {
+            self::assertSame(['status' => 'processed'], $this->deliver($body)->get_data());
+        }
 
-        $new = $this->deliver($this->body('new-spring-event', $data));
-        self::assertSame(200, $new->get_status());
-        self::assertSame(['status' => 'ignored'], $new->get_data());
-        self::assertSame([1, 2], [$mailCalls, $crmCalls]);
+        self::assertSame(['status' => 'duplicate'], $this->deliver($other)->get_data());
+        self::assertSame(['match'], $mail);
+        self::assertSame([
+            'match' => [true, 'testikampanja'],
+            'other' => [true, 'testikampanja-tele'],
+            'none' => [true, null],
+            'missing' => [false, null],
+        ], $received);
     }
 
     public function testRedeliveryRequiresOriginalListenersEvenWhenRegistrationsChange(): void
@@ -172,13 +184,13 @@ final class WebhookListenerTest extends WebhookTestCase
 
             // Both deliveries read pending before either tries to start the listener.
             self::assertSame(['mail' => 'pending'], $this->store->begin($event, ['mail']));
-            self::assertSame(['mail' => 'pending'], $otherStore->existing($event));
+            self::assertSame(['mail' => 'pending'], $otherStore->begin($event, ['mail', 'crm']));
             self::assertTrue($this->store->claim($event, 'mail', $firstToken));
             self::assertFalse($otherStore->claim($event, 'mail', $secondToken));
 
             self::assertFalse($otherStore->finish($event, 'mail', $secondToken, true));
             self::assertTrue($this->store->finish($event, 'mail', $firstToken, true));
-            self::assertSame(['mail' => 'done'], $otherStore->existing($event));
+            self::assertSame(['mail' => 'done'], $otherStore->listenerStates($event));
         });
     }
 
@@ -280,7 +292,6 @@ final class WebhookListenerTest extends WebhookTestCase
         return [
             'schema unavailable' => ['CREATE'],
             'schema version write failed' => ['UPDATE', true],
-            'receipt lookup failed' => ['UPDATE'],
             'insert failed without an existing receipt' => ['INSERT'],
             'insert succeeded but receipt cannot be verified' => ['SELECT'],
         ];

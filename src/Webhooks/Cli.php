@@ -47,12 +47,6 @@ final class Cli
             Config::validSecret($this->config->secret()) ? 'configured' : 'missing or invalid',
             $this->config->source(Config::SECRET),
         ));
-        $campaigns = implode(', ', $this->config->campaigns());
-        $uncampaigned = $this->config->includeUncampaigned();
-        $this->line('Campaigns: ' . ($campaigns !== '' ? $campaigns : ($uncampaigned ? '(uncampaigned only)' : '(all)')));
-        if ($campaigns !== '') {
-            $this->line('Include uncampaigned donations: ' . ($uncampaigned ? 'yes' : 'no'));
-        }
         if ($this->registry->registrationFailed()) {
             $this->line('Listener registration failed. Check listener names and event types.');
         }
@@ -100,8 +94,8 @@ final class Cli
             if (in_array($type, ['recurring_donation.updated', 'recurring_donation.cancelled'], true)) {
                 $this->error('Lahjoitin omits the campaign field for this event type. Omit --campaign to test it.');
             }
-            $campaign = Config::parseCampaigns([$options['campaign']])[0] ?? null;
-            if ($campaign === null) {
+            $campaign = is_string($options['campaign']) ? trim($options['campaign']) : '';
+            if ($campaign === '') {
                 $this->error('Enter a valid campaign identifier.');
             }
         }

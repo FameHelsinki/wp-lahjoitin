@@ -15,29 +15,18 @@ final class WebhookAdminTest extends WP_UnitTestCase
     private const ACTION = 'fame_lahjoitukset_webhooks_save';
     private const SECRET = 'whsec_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijk';
 
-    public function testCampaignWriteFailurePreventsActivation(): void
+    public function testSecretWriteFailurePreventsActivation(): void
     {
-        add_filter('pre_update_option_' . Config::CAMPAIGNS, static fn ($value, $old) => $old, 10, 2);
+        add_filter('pre_update_option_' . Config::SECRET, static fn ($value, $old) => $old, 10, 2);
 
-        self::assertSame('save-failed', $this->submit([Config::CAMPAIGNS => 'spring', Config::ENABLED => '1']));
+        self::assertSame('save-failed', $this->submit([Config::SECRET => self::SECRET, Config::ENABLED => '1']));
         self::assertFalse(get_option(Config::ENABLED));
-    }
-
-    public function testFailedSwitchToCampaignlessOnlyDoesNotOpenAnActiveReceiverToAllCampaigns(): void
-    {
-        update_option(Config::ENABLED, '1');
-        update_option(Config::CAMPAIGNS, ['spring']);
-        add_filter('pre_update_option_' . Config::INCLUDE_UNCAMPAIGNED, static fn ($value, $old) => $old, 10, 2);
-
-        self::assertSame('save-failed', $this->submit([Config::INCLUDE_UNCAMPAIGNED => '1', Config::ENABLED => '1']));
-        self::assertSame(['spring'], get_option(Config::CAMPAIGNS));
     }
 
     public function testUnchangedSettingsAndBlankSecretAreAccepted(): void
     {
-        $settings = [Config::CAMPAIGNS => 'spring', Config::ENABLED => '1'];
+        $settings = [Config::ENABLED => '1'];
         self::assertSame('saved', $this->submit($settings + [Config::SECRET => self::SECRET]));
-        self::assertSame(['spring'], get_option(Config::CAMPAIGNS));
         self::assertSame('1', get_option(Config::ENABLED));
 
         self::assertSame('saved', $this->submit($settings + [Config::SECRET => '']));

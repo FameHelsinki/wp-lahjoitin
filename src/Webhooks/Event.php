@@ -78,7 +78,7 @@ final readonly class Event
         return array_key_exists('campaign', $this->data);
     }
 
-    public function campaign(): ?string
+    public function getCampaign(): ?string
     {
         $campaign = $this->data['campaign'] ?? null;
         return is_string($campaign) ? $campaign : null;

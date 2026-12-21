@@ -36,8 +36,7 @@ If the integration suite deactivated Lahjoitin, run
 In the [wp-env test admin](http://localhost:8889/wp-admin/), set the organization
 slug to `demo` under **Settings → Lahjoitukset → General**. Under **Webhooks**,
 enable the receiver, set a local-only signing secret such as
-`whsec_paikallinen_testiavain_1234567890_abcdefghijk` and save. Leave **Campaigns**
-empty and **Include donations without a campaign** unchecked.
+`whsec_paikallinen_testiavain_1234567890_abcdefghijk` and save.
 
 ```sh
 npx wp-env run tests-cli wp fame-lahjoitukset webhooks send-test donation.completed -- \
@@ -51,4 +50,3 @@ It runs only during that request, so **Registered listeners** stays empty.
 
 - Expect `HTTP 200 processed` and **Done** under **Recent webhook events**.
 - Replace `donation.completed` with `recurring_donation.started` to test the missing listener response (`HTTP 503`).
-- Set **Campaigns** to `testikampanja` and send `donation.completed` with `--campaign=muu-kampanja`. Expect `HTTP 200 ignored` and no new row.
