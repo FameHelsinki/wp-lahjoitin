@@ -29,12 +29,11 @@ function pageLocale(): string | undefined {
 
 function formatEuros(value: string, locale?: string): string {
 	const amount = Number(value)
-	return new Intl.NumberFormat(locale, {
-		style: 'currency',
-		currency: 'EUR',
+	const formatted = new Intl.NumberFormat(locale, {
 		minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
 		maximumFractionDigits: 2,
 	}).format(amount)
+	return `${formatted}\u00a0€`
 }
 
 function formatDate(value: string, locale?: string): string {

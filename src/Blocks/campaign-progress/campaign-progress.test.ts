@@ -49,8 +49,8 @@ describe('renderProgress', () => {
 		renderProgress(root, campaign, all)
 
 		expect(text(root, 'name')).toBe('Spring <b>2026</b>')
-		expect(text(root, 'raised')).toBe('€250.50')
-		expect(text(root, 'goal')).toBe('of €1,000 raised')
+		expect(text(root, 'raised')).toBe('250.50\u00a0€')
+		expect(text(root, 'goal')).toBe('of 1,000\u00a0€ raised')
 		expect(text(root, 'percent')).toBe('25%')
 		expect(text(root, 'donors')).toBe('1 donor')
 		expect(text(root, 'end-date')).toBe('Ends 31 Dec 2026')
@@ -98,13 +98,18 @@ describe('renderProgress', () => {
 		)
 	})
 
-	it('shows only the amount raised without a goal', () => {
+	it.each([
+		['en-US', '13,450.50'],
+		['fi-FI', '13\u00a0450,50'],
+		['sv-SE', '13\u00a0450,50'],
+	])('shows only the localized amount raised without a goal in %s', (locale, amount) => {
+		document.documentElement.lang = locale
 		const root = document.createElement('div')
-		renderProgress(root, { ...campaign, target_amount: null }, all)
+		renderProgress(root, { ...campaign, current_amount: '13450.50', target_amount: null }, all)
 
 		expect(root.querySelector('[role="progressbar"]')).toBeNull()
 		expect(text(root, 'percent')).toBeUndefined()
-		expect(text(root, 'amounts')).toBe('Raised: €250.50')
+		expect(text(root, 'amounts')).toBe(`Raised: ${amount}\u00a0€`)
 	})
 
 	it('marks an ended campaign and obeys the options', () => {

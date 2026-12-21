@@ -43,6 +43,7 @@ test.describe('campaign progress', () => {
 		const block = form.locator('[data-type="famehelsinki/campaign-progress"]')
 		await block.getByLabel('Campaign', { exact: true }).selectOption(campaign.machine_name)
 		await expect(block.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '10')
+		await expect(block.getByText('100 €', { exact: true })).toBeVisible()
 
 		const postId = await editor.publishPost()
 
@@ -70,8 +71,8 @@ test.describe('campaign progress', () => {
 		await expect(skeleton).toHaveCount(0)
 		expect(Math.abs((await height()) - loadingHeight)).toBeLessThan(1)
 		await expect(progress.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25')
-		await expect(progress.getByText('€250', { exact: true })).toBeVisible()
-		await expect(progress.getByText('of €1,000 raised')).toBeVisible()
+		await expect(progress.getByText('250 €', { exact: true })).toBeVisible()
+		await expect(progress.getByText('of 1,000 € raised')).toBeVisible()
 		await expect(progress.getByText('25%')).toBeVisible()
 		await expect(progress.getByText('12 donors')).toBeVisible()
 		await expect(progress.getByText('Ends 31 Dec 2026')).toBeVisible()
