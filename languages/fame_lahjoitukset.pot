@@ -292,10 +292,10 @@ msgstr ""
 msgid "Last day: %s"
 msgstr ""
 
-#. translators: %s: campaign name
+#. translators: 1: campaign name, 2: campaign machine name
 #: build/Blocks/campaign-progress/index.js:6
 #, js-format
-msgid "%s (ended)"
+msgid "%1$s (%2$s, ended)"
 msgstr ""
 
 #: build/Blocks/campaign-progress/index.js:6

@@ -37,12 +37,17 @@ export default function Edit({
 	}, [])
 
 	const campaign = campaigns?.find(item => item.machine_name === selected)
+	// Names are not unique, so the label also shows the machine name.
 	const choices = (campaigns ?? []).map(item => ({
 		value: item.machine_name,
 		label: item.is_closed
-			? /* translators: %s: campaign name */
-				sprintf(__('%s (ended)', 'fame_lahjoitukset'), item.name)
-			: item.name,
+			? sprintf(
+					/* translators: 1: campaign name, 2: campaign machine name */
+					__('%1$s (%2$s, ended)', 'fame_lahjoitukset'),
+					item.name,
+					item.machine_name
+				)
+			: `${item.name} (${item.machine_name})`,
 	}))
 	// Keep a saved campaign selected when the list does not contain it.
 	if (selected && !campaign) choices.unshift({ value: selected, label: selected })

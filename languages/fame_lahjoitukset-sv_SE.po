@@ -1090,11 +1090,11 @@ msgstr "Kampanjen har avslutats"
 msgid "Last day: %s"
 msgstr "Sista dag: %s"
 
-#. translators: %s: campaign name
+#. translators: 1: campaign name, 2: campaign machine name
 #: build/Blocks/campaign-progress/index.js:6
 #, js-format
-msgid "%s (ended)"
-msgstr "%s (avslutad)"
+msgid "%1$s (%2$s, ended)"
+msgstr "%1$s (%2$s, avslutad)"
 
 #: build/Blocks/campaign-progress/index.js:6
 msgid "Campaigns could not be loaded. Check the organization slug in the plugin settings."
