@@ -5,7 +5,7 @@
 	"version": "0.1.0",
 	"title": "Contact form",
 	"category": "widgets",
-	"description": "Gutenberg block for Fame lahjoitukset backend.",
+	"description": "Gutenberg block for Lahjoitin.fi backend.",
 	"ancestor": ["famehelsinki/donation-form"],
 	"example": {},
 	"attributes": {

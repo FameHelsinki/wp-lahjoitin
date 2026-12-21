@@ -59,6 +59,54 @@ add_filter('pre_http_request', static function ($preempt, $args, $url) {
 }, 10, 3);
 
 /**
+ * Campaigns for the progress block, in the shape of `/campaigns/{slug}`.
+ *
+ * @return list<array<string, mixed>>
+ */
+function lahjoitin_demo_campaigns(): array
+{
+    return [[
+        'machine_name' => 'Emergency relief',
+        'name' => 'Emergency relief',
+        'target_amount' => '20000.00',
+        'current_amount' => '13450.00',
+        'donor_count' => 284,
+        'external_amount' => '0.00',
+        'external_donor_count' => 0,
+        'end_date' => '2027-12-31',
+        'is_closed' => false,
+    ]];
+}
+
+/**
+ * Answer the editor's `/campaigns/{slug}` lookup without a loopback request.
+ */
+add_filter('pre_http_request', static function ($preempt, $args, $url) {
+    if (!str_ends_with((string) $url, '/campaigns/' . LAHJOITIN_DEMO_SLUG)) {
+        return $preempt;
+    }
+
+    return [
+        'headers' => [],
+        'body' => (string) wp_json_encode(lahjoitin_demo_campaigns()),
+        'response' => ['code' => 200, 'message' => 'OK'],
+        'cookies' => [],
+        'filename' => null,
+    ];
+}, 10, 3);
+
+/**
+ * Answer the progress block's request from the browser.
+ */
+add_action('rest_api_init', static function (): void {
+    register_rest_route('lahjoitin-demo/v1', '/campaigns/(?P<slug>[a-z0-9-]+)', [
+        'methods' => 'GET',
+        'permission_callback' => '__return_true',
+        'callback' => static fn(): WP_REST_Response => new WP_REST_Response(lahjoitin_demo_campaigns()),
+    ]);
+});
+
+/**
  * Simulate the donation endpoint the form posts to.
  *
  * The real backend creates a payment and returns the provider's checkout URL.

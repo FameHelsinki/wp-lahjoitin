@@ -6,7 +6,7 @@ use Fame\WordPress\Lahjoitukset\Plugin;
 
 /**
  * Plugin Name:       Lahjoitin
- * Description:       Wordpress plugin for Fame lahjoitukset system.
+ * Description:       Wordpress plugin for Lahjoitin.fi.
  * Version:           1.x
  * Requires at least: 6.7
  * Requires PHP:      8.3

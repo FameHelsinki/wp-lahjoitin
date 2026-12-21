@@ -10,6 +10,7 @@ const FORM_INSERTIONS = [
 	'famehelsinki/custom-data-field',
 	'famehelsinki/contact-form',
 	'famehelsinki/donation-campaigns',
+	'famehelsinki/campaign-progress',
 	'core/paragraph',
 	'core/heading',
 ]
