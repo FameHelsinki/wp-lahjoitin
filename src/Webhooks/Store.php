@@ -81,7 +81,7 @@ final class Store
 
     private function key(Event $event): string
     {
-        return hash('sha256', hash('sha256', $event->organizationSlug()) . $event->id());
+        return hash('sha256', hash('sha256', $event->getOrganizationSlug()) . $event->getId());
     }
 
     /**
@@ -103,8 +103,8 @@ final class Store
              FROM ({$plan}) AS plan
              LEFT JOIN %i AS existing ON existing.event_key = %s AND existing.listener = ''
              WHERE existing.event_key IS NULL",
-            [$table, $key, hash('sha256', $event->organizationSlug()), $event->id(), $event->type(),
-                gmdate('Y-m-d H:i:s', $event->receivedAt()->getTimestamp()), ...$names, $table, $key],
+            [$table, $key, hash('sha256', $event->getOrganizationSlug()), $event->getId(), $event->getType(),
+                gmdate('Y-m-d H:i:s', $event->getReceivedAt()->getTimestamp()), ...$names, $table, $key],
         );
         // A concurrent delivery may have created the receipt even if this INSERT failed.
         // The following read confirms the receipt and its original listener list in either case.
@@ -118,7 +118,7 @@ final class Store
     {
         $sql = $this->db->prepare(
             'SELECT listener, status FROM %i WHERE event_key = %s AND type = %s ORDER BY listener',
-            $this->table(), $this->key($event), $event->type(),
+            $this->table(), $this->key($event), $event->getType(),
         );
         $rows = $this->withoutErrors(fn () => $this->db->get_results($sql, ARRAY_A));
         if ($rows === []) {

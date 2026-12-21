@@ -58,6 +58,8 @@ add_action('fame_lahjoitukset_webhooks/register', static function (Registry $reg
 });
 ```
 
+Use `getId()`, `getType()`, `getOrganizationSlug()` and `getReceivedAt()` for event metadata. `$event->getData()` returns the full `data` array. Use `$event->get('donor.email')` to read a nested field.
+
 `$event->getCampaign()` returns the campaign identifier exactly as sent, or `null`. The comparison above is case-sensitive. Use `$event->hasCampaign()` to distinguish an explicit `null` (no campaign) from an omitted field (unknown campaign).
 
 An early return marks only that listener as done. Other listeners still run. Leave the HTTP response to the receiver. Avoid printing output or calling `exit` or `wp_send_json()`.

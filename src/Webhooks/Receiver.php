@@ -96,14 +96,14 @@ final class Receiver
             return new WP_Error('invalid_event', __('Invalid webhook event.', 'fame_lahjoitukset'), ['status' => 400]);
         }
 
-        if ($event->organizationSlug() !== $this->config->slug()) {
+        if ($event->getOrganizationSlug() !== $this->config->slug()) {
             return new WP_Error('organization_mismatch', __('Webhook organization does not match.', 'fame_lahjoitukset'), ['status' => 409]);
         }
         if ($this->registry->registrationFailed()) {
             return new WP_Error('listener_registration_failed', __('Webhook processing is incomplete.', 'fame_lahjoitukset'), ['status' => 503]);
         }
 
-        $listeners = $this->registry->listenersFor($event->type());
+        $listeners = $this->registry->listenersFor($event->getType());
         $states = false;
         if ($this->store->install()) {
             // An empty registry may be temporary. Honor existing receipts without creating new ones.

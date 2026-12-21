@@ -58,17 +58,17 @@ final readonly class Event
         return preg_match('/\A[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\z/', $type) === 1;
     }
 
-    public function id(): string
+    public function getId(): string
     {
         return $this->id;
     }
 
-    public function type(): string
+    public function getType(): string
     {
         return $this->type;
     }
 
-    public function organizationSlug(): string
+    public function getOrganizationSlug(): string
     {
         return $this->organizationSlug;
     }
@@ -85,7 +85,7 @@ final readonly class Event
     }
 
     /** @return array<string, mixed> */
-    public function data(): array
+    public function getData(): array
     {
         return $this->data;
     }
@@ -102,7 +102,7 @@ final readonly class Event
         return $value;
     }
 
-    public function receivedAt(): DateTimeImmutable
+    public function getReceivedAt(): DateTimeImmutable
     {
         return $this->receivedAt;
     }

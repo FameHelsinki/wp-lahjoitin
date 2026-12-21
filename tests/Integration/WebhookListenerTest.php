@@ -126,10 +126,10 @@ final class WebhookListenerTest extends WebhookTestCase
             if ($event->getCampaign() !== 'testikampanja') {
                 return;
             }
-            $mail[] = $event->id();
+            $mail[] = $event->getId();
         });
         $this->registry->listen('*', 'crm', static function (Event $event) use (&$received): void {
-            $received[$event->id()] = [$event->hasCampaign(), $event->getCampaign()];
+            $received[$event->getId()] = [$event->hasCampaign(), $event->getCampaign()];
         });
         $this->receiver->register();
 
@@ -343,7 +343,7 @@ final class WebhookListenerTest extends WebhookTestCase
     {
         $organizations = [];
         $this->registry->listen('*', 'mail', static function (Event $event) use (&$organizations): void {
-            $organizations[] = $event->organizationSlug();
+            $organizations[] = $event->getOrganizationSlug();
         });
         foreach (['test-org', 'new-org'] as $organization) {
             $this->options['slug'] = $organization;
