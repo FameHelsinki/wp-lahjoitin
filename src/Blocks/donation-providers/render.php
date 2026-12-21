@@ -64,7 +64,7 @@ $display_provider_label = static function (string $value, string $label): string
     }
   }
 
-  return $label;
+  return trim($label) === '' ? ucfirst($value) : $label;
 };
 
 if ($providers_unavailable) {
@@ -86,14 +86,11 @@ if ($providers_unavailable) {
         $enabled['paytrail']->supportsType((string) $type)
       ) {
         $provider['value'] = 'paytrail';
-        $provider['label'] = $display_provider_label('paytrail', (string) $provider['label']);
         $value = 'paytrail';
       }
 
       if (isset($enabled[$value]) && $enabled[$value]->supportsType((string) $type)) {
-        if (in_array(strtolower($value), ['checkout', 'paytrail'], true)) {
-          $provider['label'] = $display_provider_label($value, (string) $provider['label']);
-        }
+        $provider['label'] = $display_provider_label($value, (string) $provider['label']);
         $key = strtolower($value);
         $priority = $was_native_paytrail ? 2 : 1;
 

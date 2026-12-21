@@ -621,17 +621,23 @@ test('legacy labels use placeholders on load and after Undo', async ({
 	requestUtils,
 }) => {
 	await setOrganization(requestUtils)
-	const content = readFileSync(
-		resolve('tests/e2e/fixtures/legacy-donation-form.html'),
-		'utf8'
-	).replace('form-controls /-->', 'form-controls {"submitLabelSingle":"Donate"} /-->')
+	const content = readFileSync(resolve('tests/e2e/fixtures/legacy-donation-form.html'), 'utf8')
+		.replace('form-controls /-->', 'form-controls {"submitLabelSingle":"Donate"} /-->')
+		.replace('"label":"Paytrail"', '"label":"Checkout"')
 	const post = await requestUtils.rest({
 		path: '/wp/v2/posts',
 		method: 'POST',
 		data: { title: 'Legacy labels', status: 'publish', content },
 	})
 	await admin.editPost(post.id)
+	await editor.selectBlocks(
+		editor.canvas.locator('[data-type="famehelsinki/donation-providers"]')
+	)
 	await editor.openDocumentSettingsSidebar()
+	const paytrail = page.getByRole('textbox', { name: 'Paytrail label' }).first()
+	await expect(paytrail).toHaveValue('')
+	await expect(paytrail).toHaveAttribute('placeholder', 'Paytrail')
+
 	const controls = editor.canvas.locator('[data-type="famehelsinki/form-controls"]')
 	await editor.selectBlocks(controls)
 	const submit = page.getByRole('textbox', { name: 'Single button text' })
@@ -665,6 +671,26 @@ test('default labels can be cleared and typed as part of a custom label', async 
 	const submit = page.getByRole('textbox', { name: 'Single button text' })
 	await submit.pressSequentially('Donate!')
 	await expect(submit).toHaveValue('Donate!')
+
+	const providers = editor.canvas.locator('[data-type="famehelsinki/donation-providers"]')
+	await editor.selectBlocks(providers)
+	await page.getByRole('checkbox', { name: 'Mobilepay', exact: true }).check()
+	const paytrail = page.getByRole('textbox', { name: 'Paytrail label' })
+	await expect(paytrail).toHaveValue('')
+	await expect(paytrail).toHaveAttribute('placeholder', 'Paytrail')
+	await paytrail.pressSequentially('Paytrail!')
+	await expect(providers.getByRole('textbox', { name: 'Paytrail' })).toHaveText('Paytrail!')
+
+	const mobile = page.getByRole('textbox', { name: 'Mobilepay label' })
+	await mobile.fill('Mobile')
+	await providers.getByRole('textbox', { name: 'Mobilepay' }).fill('')
+	await expect(mobile).toHaveValue('')
+	await expect(mobile).toHaveAttribute('placeholder', 'Mobilepay')
+
+	const id = await editor.publishPost()
+	await page.goto(`/?p=${id}`)
+	await expect(page.getByRole('radio', { name: 'Paytrail!', exact: true })).toBeVisible()
+	await expect(page.getByRole('radio', { name: 'Mobilepay', exact: true })).toBeVisible()
 })
 
 test('an added field uses a stable automatic key with an override in Advanced', async ({

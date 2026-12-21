@@ -18,7 +18,7 @@ import {
 	Spinner,
 } from '@wordpress/components'
 import { EditProps } from '../common/types.ts'
-import { Provider, providerDisplayLabel } from '../common/Providers.ts'
+import { isPaytrailProvider, Provider, providerDisplayLabel } from '../common/Providers.ts'
 import { useProviders } from '../common/useProviders.ts'
 import {
 	getDonationLabel,
@@ -177,7 +177,7 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps<
 			} else {
 				const data = available.find(p => p.value === value)
 				if (!data) return
-				updated = [...current, { ...data, type: donationType }]
+				updated = [...current, { ...data, type: donationType, label: '' }]
 			}
 		} else {
 			updated = current.filter(p => p.value !== value)
@@ -191,16 +191,20 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps<
 		})
 	}
 
-	const updateLabel = (donationType: string, value: string, label: string) => {
-		const current = grouped[donationType] ?? []
-		const updated = current.map(p => (p.value === value ? { ...p, label } : p))
-		const newGrouped = { ...grouped, [donationType]: updated }
+	const providerLabelProps = ({ type, value, label }: FlatProvider) => {
+		const placeholder = providerDisplayLabel(value)
+		const legacy =
+			isPaytrailProvider(value) && isPaytrailProvider(label?.trim() ?? '')
+				? label.trim()
+				: placeholder
+		const update = (text: string) =>
+			setAttributes({
+				providers: providers.map(p =>
+					p.type === type && p.value === value ? { ...p, label: text } : p
+				),
+			})
 
-		setAttributes({
-			providers: Object.entries(newGrouped).flatMap(([t, list]) =>
-				list.map(p => ({ ...p, type: t }))
-			),
-		})
+		return { placeholder, ...getLabelProps(`${type}:${value}`, label, update, legacy) }
 	}
 
 	return (
@@ -278,9 +282,8 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps<
 								{(grouped[type] ?? []).map(p => (
 									<TextControl
 										key={p.value}
-										label={`${providerDisplayLabel(p.value, p.label)} ${__('label', 'fame_lahjoitukset')}`}
-										value={providerDisplayLabel(p.value, p.label)}
-										onChange={val => updateLabel(type, p.value, val)}
+										label={`${providerDisplayLabel(p.value)} ${__('label', 'fame_lahjoitukset')}`}
+										{...providerLabelProps(p)}
 									/>
 								))}
 							</Flex>
@@ -343,10 +346,9 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps<
 										<div className="fame-form__label">
 											<RichText
 												tagName="span"
-												value={providerDisplayLabel(p.value, p.label)}
-												onChange={val => updateLabel(type, p.value, val)}
+												{...providerLabelProps(p)}
 												allowedFormats={[]}
-												placeholder={__('Label', 'fame_lahjoitukset')}
+												aria-label={providerDisplayLabel(p.value)}
 											/>
 										</div>
 									</div>
