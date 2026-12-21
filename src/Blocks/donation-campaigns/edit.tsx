@@ -3,7 +3,7 @@ import { __ } from '@wordpress/i18n'
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor'
 import { PanelBody, TextControl, ToggleControl, Button } from '@wordpress/components'
 import { EditProps } from '../common/types.ts'
-import { editableValue, localizedDefault } from '../common/localized-default.ts'
+import { localizedDefault, useEditableLabels } from '../common/localized-default.ts'
 import { captionStrings } from '../common/strings.ts'
 
 const MAX_CAMPAIGNS = 10
@@ -23,7 +23,13 @@ export default function Edit({
 	const strings = captionStrings('label')
 	const translatedLabel = __('Campaign', 'fame_lahjoitukset')
 	const localizedLabel = localizedDefault(label, 'Campaign', translatedLabel)
-	const editableLabel = editableValue(label, 'Campaign')
+	const getLabelProps = useEditableLabels()
+	const labelProps = getLabelProps(
+		'label',
+		label,
+		next => setAttributes({ label: next }),
+		'Campaign'
+	)
 	const defaultPlaceholder = __('Select campaign', 'fame_lahjoitukset')
 	// Fewer than two campaigns means there is nothing to choose from: the value
 	// is submitted with a hidden input and no label is rendered at all.
@@ -57,9 +63,8 @@ export default function Edit({
 						label={strings.captionLabel}
 						help={strings.captionHelp}
 						placeholder={translatedLabel}
-						value={editableLabel}
+						{...labelProps}
 						disabled={!visible}
-						onChange={value => setAttributes({ label: value })}
 					/>
 					<TextControl
 						label={__('Dropdown placeholder', 'fame_lahjoitukset')}

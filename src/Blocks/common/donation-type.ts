@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { __ } from '@wordpress/i18n'
 import { useSelect } from '@wordpress/data'
-import { editableValue, localizedDefault } from './localized-default.ts'
+import { localizedDefault } from './localized-default.ts'
 
 export type DonationType = {
 	value: string
@@ -22,15 +22,11 @@ export const DEFAULT_DONATION_TYPE = DONATION_TYPES[0]
 
 export function localizedDonationTypeLabel(type: DonationType): string {
 	const translated = DONATION_TYPES.find(item => item.value === type.value)?.label ?? type.value
-	const legacy = type.value === 'recurring' ? 'Recurring' : 'Single'
-	return localizedDefault(type.label, legacy, translated)
+	return localizedDefault(type.label, legacyDonationTypeLabel(type.value), translated)
 }
 
-/**
- * Donation type label for an editable field: empty while the default is used.
- */
-export function editableDonationTypeLabel(type: DonationType): string {
-	return editableValue(type.label, type.value === 'recurring' ? 'Recurring' : 'Single')
+export function legacyDonationTypeLabel(value: string): string {
+	return value === 'recurring' ? 'Recurring' : 'Single'
 }
 
 /**

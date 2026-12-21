@@ -614,6 +614,59 @@ test('the form inserter offers optional sections and inserts headings before sub
 	).toHaveCount(1)
 })
 
+test('legacy labels use placeholders on load and after Undo', async ({
+	admin,
+	editor,
+	page,
+	requestUtils,
+}) => {
+	await setOrganization(requestUtils)
+	const content = readFileSync(
+		resolve('tests/e2e/fixtures/legacy-donation-form.html'),
+		'utf8'
+	).replace('form-controls /-->', 'form-controls {"submitLabelSingle":"Donate"} /-->')
+	const post = await requestUtils.rest({
+		path: '/wp/v2/posts',
+		method: 'POST',
+		data: { title: 'Legacy labels', status: 'publish', content },
+	})
+	await admin.editPost(post.id)
+	await editor.openDocumentSettingsSidebar()
+	const controls = editor.canvas.locator('[data-type="famehelsinki/form-controls"]')
+	await editor.selectBlocks(controls)
+	const submit = page.getByRole('textbox', { name: 'Single button text' })
+	await expect(submit).toHaveValue('')
+	await submit.fill('X')
+	await expect(submit).toHaveValue('X')
+	await editor.selectBlocks(controls)
+	await page.keyboard.press('ControlOrMeta+z')
+	await expect.poll(() => editor.getEditedPostContent()).toContain('"submitLabelSingle":"Donate"')
+	await editor.selectBlocks(controls)
+	await expect(submit).toHaveValue('')
+	await expect(submit).toHaveAttribute('placeholder', 'Donate')
+
+	const button = controls.locator('button[contenteditable="true"]')
+	await button.click()
+	await button.pressSequentially('Donate!')
+	await expect(submit).toHaveValue('Donate!')
+})
+
+test('default labels can be cleared and typed as part of a custom label', async ({
+	admin,
+	editor,
+	page,
+	requestUtils,
+}) => {
+	await setOrganization(requestUtils)
+	await admin.createNewPost({ title: 'Editable labels' })
+	await editor.insertBlock({ name: 'famehelsinki/donation-form' })
+	await editor.selectBlocks(editor.canvas.locator('[data-type="famehelsinki/form-controls"]'))
+	await editor.openDocumentSettingsSidebar()
+	const submit = page.getByRole('textbox', { name: 'Single button text' })
+	await submit.pressSequentially('Donate!')
+	await expect(submit).toHaveValue('Donate!')
+})
+
 test('an added field uses a stable automatic key with an override in Advanced', async ({
 	admin,
 	editor,

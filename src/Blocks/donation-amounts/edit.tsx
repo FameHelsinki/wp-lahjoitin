@@ -21,7 +21,7 @@ import {
 	useEnabledDonationTypes,
 } from '../common/donation-type.ts'
 import { EditProps } from '../common/types.ts'
-import { editableValue } from '../common/localized-default.ts'
+import { useEditableLabels } from '../common/localized-default.ts'
 import { captionStrings } from '../common/strings.ts'
 import {
 	AmountSetting,
@@ -112,7 +112,14 @@ export default function Edit({
 	const currentType = useCurrentDonationType(clientId)
 	const current = settings?.find(({ type }) => type === currentType)
 	const strings = captionStrings('legend')
-	const editableLegend = editableValue(legend, 'Amount', 'Donation amount')
+	const getLabelProps = useEditableLabels()
+	const legendProps = getLabelProps(
+		'legend',
+		legend,
+		next => setAttributes({ legend: next }),
+		'Amount',
+		'Donation amount'
+	)
 
 	useEffect(() => {
 		if (!currentType) {
@@ -210,9 +217,8 @@ export default function Edit({
 						label={strings.captionLabel}
 						help={strings.captionHelp}
 						placeholder={DEFAULT_LEGEND}
-						value={editableLegend}
+						{...legendProps}
 						disabled={!visible}
-						onChange={value => setAttributes({ legend: value })}
 					/>
 					{settings.some(({ amounts }) => amounts?.length) && (
 						<RangeControl
@@ -279,8 +285,7 @@ export default function Edit({
 						aria-label={strings.captionLabel}
 						placeholder={DEFAULT_LEGEND}
 						allowedFormats={[]}
-						value={editableLegend}
-						onChange={value => setAttributes({ legend: value })}
+						{...legendProps}
 						style={{
 							textAlign: legendAlign as CSSProperties['textAlign'],
 						}}

@@ -6,7 +6,7 @@ import ContactInputControl, {
 } from './ContactInputControl.tsx'
 import { RichText } from '@wordpress/block-editor'
 import { __ } from '@wordpress/i18n'
-import { editableValue } from '../common/localized-default.ts'
+import { useEditableLabels } from '../common/localized-default.ts'
 
 type ContactInput = Omit<ContactInputProps, 'setAttributes' | 'attributes'>
 type ContactInputContent = Omit<ContactInputContentProps, 'attributes'>
@@ -22,36 +22,39 @@ type ContentProps = Omit<Props, 'setAttributes' | 'controls'> & {
 	controls: ContactInputContent[]
 }
 
-const ContactInputGroup: FC<Props> = ({ name, controls, attributes, setAttributes }) => (
-	<div className="fame-form__row">
-		{controls.map(props => (
-			<ContactInputControl
-				key={props.name}
-				{...props}
-				ariaDescribedBy={`contact-${name}-help`}
-				attributes={attributes}
-				setAttributes={setAttributes}
+const ContactInputGroup: FC<Props> = ({ name, controls, attributes, setAttributes }) => {
+	const getLabelProps = useEditableLabels()
+	return (
+		<div className="fame-form__row">
+			{controls.map(props => (
+				<ContactInputControl
+					key={props.name}
+					{...props}
+					ariaDescribedBy={`contact-${name}-help`}
+					attributes={attributes}
+					setAttributes={setAttributes}
+				/>
+			))}
+			<RichText
+				id={`contact-${name}-help`}
+				className="fame-form__help"
+				multiline={false}
+				allowedFormats={['core/bold', 'core/italic']}
+				{...getLabelProps(
+					name,
+					attributes[`${name}_help`],
+					help => setAttributes({ [`${name}_help`]: help }),
+					name === 'city_postal_code' ? 'City' : ''
+				)}
+				placeholder={
+					name === 'city_postal_code'
+						? __('City', 'fame_lahjoitukset')
+						: __('Help text', 'fame_lahjoitukset')
+				}
 			/>
-		))}
-		<RichText
-			id={`contact-${name}-help`}
-			className="fame-form__help"
-			multiline={false}
-			allowedFormats={['core/bold', 'core/italic']}
-			onChange={help => setAttributes({ [`${name}_help`]: help })}
-			value={
-				name === 'city_postal_code'
-					? editableValue(attributes[`${name}_help`], 'City')
-					: attributes[`${name}_help`]
-			}
-			placeholder={
-				name === 'city_postal_code'
-					? __('City', 'fame_lahjoitukset')
-					: __('Help text', 'fame_lahjoitukset')
-			}
-		/>
-	</div>
-)
+		</div>
+	)
+}
 
 export const ContactGroupContent: FC<ContentProps> = ({ name, controls, attributes }) => (
 	<div className="fame-form__row">

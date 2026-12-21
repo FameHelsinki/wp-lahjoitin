@@ -25,7 +25,7 @@ import {
 	useCurrentDonationType,
 	useEnabledDonationTypes,
 } from '../common/donation-type.ts'
-import { editableValue, localizedDefault } from '../common/localized-default.ts'
+import { localizedDefault, useEditableLabels } from '../common/localized-default.ts'
 import { captionStrings } from '../common/strings.ts'
 
 export type FlatProvider = Provider & { type: string }
@@ -57,7 +57,14 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps<
 		'Payment provider',
 		translatedLegend
 	)
-	const editableLegend = editableValue(savedLegend, 'Provider type', 'Payment provider')
+	const getLabelProps = useEditableLabels()
+	const legendProps = getLabelProps(
+		'legend',
+		savedLegend,
+		next => setAttributes({ legend: next }),
+		'Provider type',
+		'Payment provider'
+	)
 
 	const donationTypes = useEnabledDonationTypes(clientId)
 	const currentType = useCurrentDonationType(clientId)
@@ -216,9 +223,8 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps<
 					<TextControl
 						label={strings.captionLabel}
 						placeholder={translatedLegend}
-						value={editableLegend}
+						{...legendProps}
 						disabled={legendNeverRendered}
-						onChange={value => setAttributes({ legend: value })}
 						help={strings.captionHelp}
 					/>
 				</PanelBody>
@@ -304,8 +310,7 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps<
 									aria-label={strings.captionLabel}
 									placeholder={translatedLegend}
 									allowedFormats={[]}
-									value={editableLegend}
-									onChange={le => setAttributes({ legend: le })}
+									{...legendProps}
 									style={{
 										textAlign: legendAlign as CSSProperties['textAlign'],
 										fontFamily: 'inherit',

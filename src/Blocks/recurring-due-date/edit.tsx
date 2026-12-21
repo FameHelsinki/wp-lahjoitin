@@ -10,7 +10,7 @@ import {
 import { __, sprintf } from '@wordpress/i18n'
 import { EditProps } from '../common/types.ts'
 import { useEnabledDonationTypes } from '../common/donation-type.ts'
-import { editableValue, localizedDefault } from '../common/localized-default.ts'
+import { localizedDefault, useEditableLabels } from '../common/localized-default.ts'
 import { captionStrings } from '../common/strings.ts'
 import { DEFAULT_DUE_DATE_DAY, DUE_DATE_DAYS, normalizeDueDateDays } from '../common/due-date.ts'
 import './edit.css'
@@ -32,7 +32,13 @@ export default function Edit({
 	const strings = captionStrings('label')
 	const translatedLabel = __('Charge day', 'fame_lahjoitukset')
 	const label = localizedDefault(attributes.label, 'Charge day', translatedLabel)
-	const editableLabel = editableValue(attributes.label, 'Charge day')
+	const getLabelProps = useEditableLabels()
+	const labelProps = getLabelProps(
+		'label',
+		attributes.label,
+		next => setAttributes({ label: next }),
+		'Charge day'
+	)
 	const days = normalizeDueDateDays(attributes.days)
 
 	// Donors only get to choose when there is something to choose from.
@@ -69,9 +75,8 @@ export default function Edit({
 						className="fame-form__label"
 						aria-label={strings.captionLabel}
 						placeholder={translatedLabel}
-						value={editableLabel}
+						{...labelProps}
 						allowedFormats={[]}
-						onChange={nextLabel => setAttributes({ label: nextLabel })}
 					/>
 				)}
 				<select
@@ -130,9 +135,8 @@ export default function Edit({
 						label={strings.captionLabel}
 						help={strings.captionHelp}
 						placeholder={translatedLabel}
-						value={editableLabel}
+						{...labelProps}
 						disabled={!visible}
-						onChange={nextLabel => setAttributes({ label: nextLabel })}
 					/>
 
 					<div>
