@@ -33,6 +33,7 @@ const Component: FC<Props> = ({ types, value: defaultValue, onChange, name }) =>
 						<input
 							id={`${name}-${value}`}
 							type="radio"
+							aria-label={localizedDonationTypeLabel({ value, label })}
 							name={name}
 							value={value}
 							className="fame-form__check-input"

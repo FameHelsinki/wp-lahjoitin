@@ -687,6 +687,15 @@ test('default labels can be cleared and typed as part of a custom label', async 
 	await expect(mobile).toHaveValue('')
 	await expect(mobile).toHaveAttribute('placeholder', 'Mobilepay')
 
+	const types = editor.canvas.locator('[data-type="famehelsinki/donation-type"]')
+	await editor.selectBlocks(types)
+	await page.getByRole('checkbox', { name: 'Recurring' }).check()
+	const single = types.locator('input[value="single"]')
+	const label = single.locator('xpath=ancestor::label').getByRole('textbox')
+	await label.click()
+	await label.pressSequentially('A & B')
+	await expect(single).toHaveAccessibleName('A & B')
+
 	const id = await editor.publishPost()
 	await page.goto(`/?p=${id}`)
 	await expect(page.getByRole('radio', { name: 'Paytrail!', exact: true })).toBeVisible()
