@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 import { RichText } from '@wordpress/block-editor'
 import { __ } from '@wordpress/i18n'
-import { localizedDefault } from '../common/localized-default.ts'
+import { localizedDefault, useEditableLabels } from '../common/localized-default.ts'
 
 export type Props = {
 	name: string
@@ -34,34 +34,41 @@ const ContactInputControl: FC<Props> = ({
 	required,
 	attributes,
 	setAttributes,
-}) => (
-	<div className={'fame-form__group' + (required ? ' fame-form__group--required' : '')}>
-		<RichText
-			multiline={false}
-			className="fame-form__label"
-			allowedFormats={['core/bold', 'core/italic']}
-			onChange={value => setAttributes({ [`${name}_label`]: value })}
-			value={localizedContactLabel(name, attributes[`${name}_label`])}
-			placeholder={contactLabels[name]?.translated ?? __('Label', 'fame_lahjoitukset')}
-		/>
-		<div
-			className="fame-form__fake-input"
-			id={`contact-${name}`}
-			aria-describedby={ariaDescribedBy ? ariaDescribedBy : `contact-${name}-help`}
-		></div>
-		{!ariaDescribedBy && (
+}) => {
+	const getLabelProps = useEditableLabels()
+	return (
+		<div className={'fame-form__group' + (required ? ' fame-form__group--required' : '')}>
 			<RichText
-				id={`contact-${name}-help`}
-				className="fame-form__help"
 				multiline={false}
+				className="fame-form__label"
 				allowedFormats={['core/bold', 'core/italic']}
-				onChange={value => setAttributes({ [`${name}_help`]: value })}
-				value={attributes[`${name}_help`]}
-				placeholder={__('Help text', 'fame_lahjoitukset')}
+				{...getLabelProps(
+					name,
+					attributes[`${name}_label`],
+					value => setAttributes({ [`${name}_label`]: value }),
+					contactLabels[name]?.legacy ?? ''
+				)}
+				placeholder={contactLabels[name]?.translated ?? __('Label', 'fame_lahjoitukset')}
 			/>
-		)}
-	</div>
-)
+			<div
+				className="fame-form__fake-input"
+				id={`contact-${name}`}
+				aria-describedby={ariaDescribedBy ? ariaDescribedBy : `contact-${name}-help`}
+			></div>
+			{!ariaDescribedBy && (
+				<RichText
+					id={`contact-${name}-help`}
+					className="fame-form__help"
+					multiline={false}
+					allowedFormats={['core/bold', 'core/italic']}
+					onChange={value => setAttributes({ [`${name}_help`]: value })}
+					value={attributes[`${name}_help`]}
+					placeholder={__('Help text', 'fame_lahjoitukset')}
+				/>
+			)}
+		</div>
+	)
+}
 
 export const ContactInputContent: FC<ContentProps> = ({
 	name,

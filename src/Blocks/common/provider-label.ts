@@ -27,5 +27,5 @@ export function providerDisplayLabel(value: string, label?: string): string {
 		return label as string
 	}
 
-	return label || defaultProviderLabel(value)
+	return label?.trim() ? label : defaultProviderLabel(value)
 }

@@ -11,7 +11,7 @@ import { Button, PanelBody, TextControl, ToggleControl } from '@wordpress/compon
 import ContactInputControl from './ContactInputControl.tsx'
 import ContactInputGroup from './ContactInputGroup.tsx'
 import { EditProps } from '../common/types.ts'
-import { localizedDefault } from '../common/localized-default.ts'
+import { useEditableLabels } from '../common/localized-default.ts'
 import { captionStrings } from '../common/strings.ts'
 
 /**
@@ -33,7 +33,13 @@ export default function Edit({ attributes, setAttributes }: EditProps): React.JS
 	const { show = true } = attributes as { show?: boolean }
 	const strings = captionStrings('legend')
 	const translatedLegend = __('Contacts', 'fame_lahjoitukset')
-	const localizedLegend = localizedDefault(legend, 'Contacts', translatedLegend)
+	const getLabelProps = useEditableLabels()
+	const legendProps = getLabelProps(
+		'legend',
+		legend,
+		next => setAttributes({ legend: next }),
+		'Contacts'
+	)
 
 	return (
 		<>
@@ -90,8 +96,8 @@ export default function Edit({ attributes, setAttributes }: EditProps): React.JS
 							<TextControl
 								label={strings.captionLabel}
 								help={strings.captionHelp}
-								value={localizedLegend}
-								onChange={value => setAttributes({ legend: value })}
+								placeholder={translatedLegend}
+								{...legendProps}
 							/>
 						</>
 					)}
@@ -115,8 +121,7 @@ export default function Edit({ attributes, setAttributes }: EditProps): React.JS
 								aria-label={strings.captionLabel}
 								placeholder={translatedLegend}
 								allowedFormats={[]}
-								value={localizedLegend}
-								onChange={value => setAttributes({ legend: value })}
+								{...legendProps}
 								style={{
 									textAlign: legendAlign as React.CSSProperties['textAlign'],
 								}}

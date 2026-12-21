@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { __ } from '@wordpress/i18n'
 import { useSelect } from '@wordpress/data'
+import { create, getTextContent } from '@wordpress/rich-text'
 import { localizedDefault } from './localized-default.ts'
 
 export type DonationType = {
@@ -22,8 +23,12 @@ export const DEFAULT_DONATION_TYPE = DONATION_TYPES[0]
 
 export function localizedDonationTypeLabel(type: DonationType): string {
 	const translated = DONATION_TYPES.find(item => item.value === type.value)?.label ?? type.value
-	const legacy = type.value === 'recurring' ? 'Recurring' : 'Single'
-	return localizedDefault(type.label, legacy, translated)
+	const label = type.label ? getTextContent(create({ html: type.label })) : ''
+	return localizedDefault(label, legacyDonationTypeLabel(type.value), translated)
+}
+
+export function legacyDonationTypeLabel(value: string): string {
+	return value === 'recurring' ? 'Recurring' : 'Single'
 }
 
 /**
