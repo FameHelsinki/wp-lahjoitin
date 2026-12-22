@@ -104,12 +104,12 @@ final class BlocksTest extends WP_UnitTestCase
         $html = new \WP_HTML_Tag_Processor($rendered);
         self::assertTrue($html->next_tag(['class_name' => 'wp-block-famehelsinki-donation-form']));
         $style = (string) $html->get_attribute('style');
-        self::assertStringContainsString('--primary-color:rgb(30 30 30)', $style);
-        self::assertStringContainsString('--section-label-color:light-dark(#fff, #000)', $style);
+        self::assertStringContainsString('--fame-primary-color:rgb(30 30 30)', $style);
+        self::assertStringContainsString('--fame-section-label-color:light-dark(#fff, #000)', $style);
         self::assertStringContainsString('color:#123456', $style);
         self::assertStringContainsString('margin-top:12px', $style);
         self::assertStringContainsString('font-size:22px', $style);
-        self::assertStringNotContainsString('--section-label-font-weight:', $style);
+        self::assertStringNotContainsString('--fame-section-label-font-weight:', $style);
         self::assertStringContainsString('fame-form--editable-layout', (string) $html->get_attribute('class'));
         self::assertStringContainsString('<form', $rendered);
     }

@@ -93,7 +93,7 @@ $section_label_size      = $valid_css_length($attrs['sectionLabelFontSize'], '1.
 $section_label_weight = \Fame\WordPress\Lahjoitukset\StyleValues::fontWeight((string) $attrs['sectionLabelFontWeight']);
 
 $wrapper_style = sprintf(
-  '--primary-color:%s;--secondary-color:%s;--button-border-color:%s;--third-color:%s;--border-radius:%s;--border-width:%s;--text-field-border-radius:%s;--fame-clr-danger:%s;--section-label-color:%s;--section-label-font-size:%s;',
+  '--fame-primary-color:%s;--fame-secondary-color:%s;--fame-button-border-color:%s;--fame-third-color:%s;--fame-border-radius:%s;--fame-border-width:%s;--fame-text-field-border-radius:%s;--fame-clr-danger:%s;--fame-section-label-color:%s;--fame-section-label-font-size:%s;',
   esc_attr($primary_color),
   esc_attr($secondary_color),
   esc_attr($button_border_color),
@@ -107,7 +107,7 @@ $wrapper_style = sprintf(
 );
 
 if ($section_label_weight !== '') {
-  $wrapper_style .= '--section-label-font-weight:' . esc_attr($section_label_weight) . ';';
+  $wrapper_style .= '--fame-section-label-font-weight:' . esc_attr($section_label_weight) . ';';
 }
 
 $editable_layout = (int) ($attributes['layoutVersion'] ?? 0) >= 1;

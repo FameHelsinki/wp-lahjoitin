@@ -181,7 +181,7 @@ export default function Edit({
 
 	const blockProps = useBlockProps({
 		className: 'fame-form__fieldset--amounts',
-		style: { ['--amount-cols' as any]: String(colsAmounts) },
+		style: { ['--fame-amount-cols' as any]: String(colsAmounts) },
 	})
 
 	// Use effect hook should ensure that settings will be set to an array.
