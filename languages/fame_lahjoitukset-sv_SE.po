@@ -1048,10 +1048,201 @@ msgctxt "block description"
 msgid "Collects an additional piece of information with a donation."
 msgstr "Samlar in en tilläggsuppgift i samband med en donation."
 
+#: src/Settings.php:83
+msgid "Lahjoitin settings"
+msgstr "Inställningar för Lahjoitin"
+
+#: src/Settings.php:87
+msgid "General"
+msgstr "Allmänt"
+
+#: src/Settings.php:92
+msgid "Webhooks"
+msgstr "Webhooks"
+
+#: src/Webhooks/Admin.php:69
+msgid "Webhook status"
+msgstr "Status för webhooks"
+
+#: src/Webhooks/Admin.php:71
+msgid "Endpoint URL"
+msgstr "Mottagarens URL"
+
+#: src/Webhooks/Admin.php:75
+msgid "Copied"
+msgstr "Kopierad"
+
+#: src/Webhooks/Admin.php:76
+msgid "Copy URL"
+msgstr "Kopiera URL"
+
+#: src/Webhooks/Admin.php:81
+msgid "Organization slug"
+msgstr "Organisationsslug"
+
+#: src/Webhooks/Admin.php:82
+msgid "Not configured"
+msgstr "Inte konfigurerad"
+
+#: src/Webhooks/Admin.php:85
+msgid "Signing secret"
+msgstr "Signeringshemlighet"
+
+#: src/Webhooks/Admin.php:89
+msgid "Configured"
+msgstr "Konfigurerad"
+
+#: src/Webhooks/Admin.php:90
+msgid "Missing or invalid"
+msgstr "Saknas eller är ogiltig"
+
+#: src/Webhooks/Admin.php:94
+msgid "Registered listeners"
+msgstr "Registrerade lyssnare"
+
+#: src/Webhooks/Admin.php:97
+msgid "Listeners are loaded when the webhook receiver is enabled."
+msgstr "Lyssnarna laddas när webhook-mottagaren aktiveras."
+
+#: src/Webhooks/Admin.php:99
+msgid "Listener registration failed. Check for duplicate or invalid listener names and invalid event types."
+msgstr "Det gick inte att registrera lyssnarna. Kontrollera att namnen och händelsetyperna är giltiga och att varje namn är unikt för sin händelsetyp."
+
+#: src/Webhooks/Admin.php:101
+msgid "No listeners registered. Listeners are provided by other plugins or custom code on this site."
+msgstr "Inga lyssnare är registrerade. Lyssnare registreras av andra tillägg eller av egen kod på webbplatsen."
+
+#: src/Webhooks/Admin.php:138
+msgid "Webhook settings"
+msgstr "Webhook-inställningar"
+
+#: src/Webhooks/Admin.php:145
+msgid "Enable webhook receiver"
+msgstr "Aktivera webhookmottagaren"
+
+#: src/Webhooks/Admin.php:155
+msgid "New signing secret"
+msgstr "Ny signeringshemlighet"
+
+#: src/Webhooks/Admin.php:160
+msgid "Leave blank to keep the current secret."
+msgstr "Lämna fältet tomt för att behålla den nuvarande signeringshemligheten."
+
+#. translators: %s: source of the webhook setting.
+#: src/Webhooks/Admin.php:173
+#, php-format
+msgid "Managed by %s."
+msgstr "Styrs av %s."
+
+#: src/Webhooks/Admin.php:186
+msgid "Recent webhook events"
+msgstr "Senaste webhookhändelser"
+
+#: src/Webhooks/Admin.php:188
+msgid "No webhook events recorded."
+msgstr "Inga webhookhändelser har registrerats."
+
+#: src/Webhooks/Admin.php:193
+msgid "Received (UTC)"
+msgstr "Mottagen (UTC)"
+
+#: src/Webhooks/Admin.php:194
+msgid "Event ID"
+msgstr "Händelse-ID"
+
+#: src/Webhooks/Admin.php:195
+msgid "Type"
+msgstr "Typ"
+
+#: src/Webhooks/Admin.php:196
+msgid "Status"
+msgstr "Status"
+
+#: src/Webhooks/Admin.php:217
+msgid "Webhook settings saved."
+msgstr "Webhook-inställningarna har sparats."
+
+#: src/Webhooks/Admin.php:218
+msgid "Could not save the webhook settings."
+msgstr "Det gick inte att spara webhook-inställningarna."
+
+#: src/Webhooks/Admin.php:219
+msgid "Enter a valid Lahjoitin signing secret."
+msgstr "Ange en giltig signeringshemlighet för Lahjoitin."
+
+#: src/Webhooks/Admin.php:236
+msgid "PHP constant"
+msgstr "PHP-konstanten"
+
+#: src/Webhooks/Admin.php:237
+msgid "environment variable"
+msgstr "miljövariabeln"
+
+#: src/Webhooks/Admin.php:238
+msgid "WordPress settings"
+msgstr "WordPress-inställningarna"
+
+#: src/Webhooks/Admin.php:245
+msgid "Done"
+msgstr "Slutförd"
+
+#: src/Webhooks/Admin.php:246
+msgid "Failed"
+msgstr "Misslyckad"
+
+#: src/Webhooks/Admin.php:247
+msgid "Ignored"
+msgstr "Ignorerad"
+
+#: src/Webhooks/Admin.php:281
+msgid "You cannot manage webhook settings."
+msgstr "Du har inte behörighet att hantera webhook-inställningarna."
+
+#: src/Webhooks/Receiver.php:74
+msgid "Webhook receiver is not configured."
+msgstr "Webhookmottagaren är inte konfigurerad."
+
+#: src/Webhooks/Receiver.php:79
+msgid "Webhook body is too large."
+msgstr "Webhookens innehåll är för stort."
+
+#: src/Webhooks/Receiver.php:87
+msgid "Invalid webhook signature."
+msgstr "Ogiltig webhooksignatur."
+
+#: src/Webhooks/Receiver.php:96
+msgid "Invalid webhook event."
+msgstr "Ogiltig webhookhändelse."
+
+#: src/Webhooks/Receiver.php:100
+msgid "Webhook organization does not match."
+msgstr "Webhookens organisation stämmer inte överens med inställningarna."
+
 #~ msgid "Donation provider"
 #~ msgstr "Donationsleverantör"
 
-#: src/Rest.php:78
+#: src/Webhooks/Admin.php:248
+msgid "Pending"
+msgstr "Väntar på behandling"
+
+#: src/Webhooks/Admin.php:249
+msgid "Started (outcome unconfirmed)"
+msgstr "Påbörjad (resultatet är obekräftat)"
+
+#: src/Webhooks/Receiver.php:111
+msgid "No webhook listeners are registered."
+msgstr "Inga webhook-lyssnare är registrerade."
+
+#: src/Webhooks/Receiver.php:115
+msgid "Could not record the webhook delivery."
+msgstr "Webhook-leveransen kunde inte registreras."
+
+#: src/Webhooks/Receiver.php:103
+#: src/Webhooks/Receiver.php:153
+msgid "Webhook processing is incomplete."
+msgstr "Behandlingen av webhook-händelsen är inte slutförd."
+
+#: src/Rest.php:80
 msgid "Campaigns could not be loaded."
 msgstr "Kampanjerna kunde inte laddas."
 

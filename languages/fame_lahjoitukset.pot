@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-16T12:02:35+00:00\n"
+"POT-Creation-Date: 2026-12-22T12:11:55+00:00\n"
 "Project-Id-Version: Lahjoitin 1.x\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-lahjoitin\n"
 "X-Domain: fame_lahjoitukset\n"
@@ -60,9 +60,7 @@ msgid "Address"
 msgstr ""
 
 #: build/Blocks/contact-form/render.php:43
-#: build/Blocks/contact-form/render.php:46
 #: src/Blocks/contact-form/render.php:43
-#: src/Blocks/contact-form/render.php:46
 #: build/Blocks/contact-form/index.js:1
 msgid "City"
 msgstr ""
@@ -138,8 +136,8 @@ msgstr ""
 msgid "Payment provider"
 msgstr ""
 
-#: build/Blocks/donation-providers/render.php:129
-#: src/Blocks/donation-providers/render.php:129
+#: build/Blocks/donation-providers/render.php:126
+#: src/Blocks/donation-providers/render.php:126
 msgid "Payment methods are currently unavailable. Please try again later."
 msgstr ""
 
@@ -206,7 +204,7 @@ msgstr ""
 msgid "The donation will be charged on this day each month."
 msgstr ""
 
-#: fame-lahjoitukset.php:48
+#: fame-lahjoitukset.php:49
 #: build/Blocks/campaign-progress/index.js:6
 #: build/Blocks/contact-form/index.js:1
 #: build/Blocks/donation-amounts/index.js:1
@@ -217,40 +215,237 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/Rest.php:78
+#: src/Rest.php:80
 msgid "Campaigns could not be loaded."
 msgstr ""
 
-#: src/Settings.php:50
+#: src/Settings.php:57
 msgid "Slug"
 msgstr ""
 
-#: src/Settings.php:51
+#: src/Settings.php:58
 msgid "Your organization slug provided by lahjoitin.fi"
 msgstr ""
 
-#: src/Settings.php:55
+#: src/Settings.php:62
 msgid "Use staging environment"
 msgstr ""
 
-#: src/Settings.php:56
+#: src/Settings.php:63
 msgid "Send donations to the staging/test environment for testing."
 msgstr ""
 
-#: src/Settings.php:61
+#: src/Settings.php:68
 msgid "Lahjoitin.fi settings"
 msgstr ""
 
-#: src/Settings.php:62
+#: src/Settings.php:69
+#: src/Settings.php:81
 msgid "Lahjoitukset"
 msgstr ""
 
-#: src/Settings.php:91
+#: src/Settings.php:83
+msgid "Lahjoitin settings"
+msgstr ""
+
+#: src/Settings.php:87
+msgid "General"
+msgstr ""
+
+#: src/Settings.php:92
+msgid "Webhooks"
+msgstr ""
+
+#: src/Settings.php:126
 msgid "Lahjoitukset: the staging environment is enabled, donations are not sent to the live payment providers."
 msgstr ""
 
 #: src/Updater.php:156
 msgid "Could not rename the extracted plugin folder."
+msgstr ""
+
+#: src/Webhooks/Admin.php:69
+msgid "Webhook status"
+msgstr ""
+
+#: src/Webhooks/Admin.php:71
+msgid "Endpoint URL"
+msgstr ""
+
+#: src/Webhooks/Admin.php:75
+msgid "Copied"
+msgstr ""
+
+#: src/Webhooks/Admin.php:76
+msgid "Copy URL"
+msgstr ""
+
+#: src/Webhooks/Admin.php:81
+msgid "Organization slug"
+msgstr ""
+
+#: src/Webhooks/Admin.php:82
+msgid "Not configured"
+msgstr ""
+
+#: src/Webhooks/Admin.php:83
+#: build/Blocks/donation-providers/index.js:1
+msgid "General settings"
+msgstr ""
+
+#: src/Webhooks/Admin.php:85
+msgid "Signing secret"
+msgstr ""
+
+#: src/Webhooks/Admin.php:89
+msgid "Configured"
+msgstr ""
+
+#: src/Webhooks/Admin.php:90
+msgid "Missing or invalid"
+msgstr ""
+
+#: src/Webhooks/Admin.php:94
+msgid "Registered listeners"
+msgstr ""
+
+#: src/Webhooks/Admin.php:97
+msgid "Listeners are loaded when the webhook receiver is enabled."
+msgstr ""
+
+#: src/Webhooks/Admin.php:99
+msgid "Listener registration failed. Check for duplicate or invalid listener names and invalid event types."
+msgstr ""
+
+#: src/Webhooks/Admin.php:101
+msgid "No listeners registered. Listeners are provided by other plugins or custom code on this site."
+msgstr ""
+
+#: src/Webhooks/Admin.php:138
+msgid "Webhook settings"
+msgstr ""
+
+#: src/Webhooks/Admin.php:145
+msgid "Enable webhook receiver"
+msgstr ""
+
+#: src/Webhooks/Admin.php:155
+msgid "New signing secret"
+msgstr ""
+
+#: src/Webhooks/Admin.php:160
+msgid "Leave blank to keep the current secret."
+msgstr ""
+
+#. translators: %s: source of the webhook setting.
+#: src/Webhooks/Admin.php:173
+#, php-format
+msgid "Managed by %s."
+msgstr ""
+
+#: src/Webhooks/Admin.php:186
+msgid "Recent webhook events"
+msgstr ""
+
+#: src/Webhooks/Admin.php:188
+msgid "No webhook events recorded."
+msgstr ""
+
+#: src/Webhooks/Admin.php:193
+msgid "Received (UTC)"
+msgstr ""
+
+#: src/Webhooks/Admin.php:194
+msgid "Event ID"
+msgstr ""
+
+#: src/Webhooks/Admin.php:195
+msgid "Type"
+msgstr ""
+
+#: src/Webhooks/Admin.php:196
+msgid "Status"
+msgstr ""
+
+#: src/Webhooks/Admin.php:217
+msgid "Webhook settings saved."
+msgstr ""
+
+#: src/Webhooks/Admin.php:218
+msgid "Could not save the webhook settings."
+msgstr ""
+
+#: src/Webhooks/Admin.php:219
+msgid "Enter a valid Lahjoitin signing secret."
+msgstr ""
+
+#: src/Webhooks/Admin.php:236
+msgid "PHP constant"
+msgstr ""
+
+#: src/Webhooks/Admin.php:237
+msgid "environment variable"
+msgstr ""
+
+#: src/Webhooks/Admin.php:238
+msgid "WordPress settings"
+msgstr ""
+
+#: src/Webhooks/Admin.php:245
+msgid "Done"
+msgstr ""
+
+#: src/Webhooks/Admin.php:246
+msgid "Failed"
+msgstr ""
+
+#: src/Webhooks/Admin.php:247
+msgid "Ignored"
+msgstr ""
+
+#: src/Webhooks/Admin.php:248
+msgid "Pending"
+msgstr ""
+
+#: src/Webhooks/Admin.php:249
+msgid "Started (outcome unconfirmed)"
+msgstr ""
+
+#: src/Webhooks/Admin.php:281
+msgid "You cannot manage webhook settings."
+msgstr ""
+
+#: src/Webhooks/Receiver.php:74
+msgid "Webhook receiver is not configured."
+msgstr ""
+
+#: src/Webhooks/Receiver.php:79
+msgid "Webhook body is too large."
+msgstr ""
+
+#: src/Webhooks/Receiver.php:87
+msgid "Invalid webhook signature."
+msgstr ""
+
+#: src/Webhooks/Receiver.php:96
+msgid "Invalid webhook event."
+msgstr ""
+
+#: src/Webhooks/Receiver.php:100
+msgid "Webhook organization does not match."
+msgstr ""
+
+#: src/Webhooks/Receiver.php:103
+#: src/Webhooks/Receiver.php:153
+msgid "Webhook processing is incomplete."
+msgstr ""
+
+#: src/Webhooks/Receiver.php:111
+msgid "No webhook listeners are registered."
+msgstr ""
+
+#: src/Webhooks/Receiver.php:115
+msgid "Could not record the webhook delivery."
 msgstr ""
 
 #: templates/error-reinstall.php:7
@@ -345,7 +540,6 @@ msgstr ""
 #: build/Blocks/contact-form/index.js:1
 #: build/Blocks/custom-data-field/index.js:1
 #: build/Blocks/donation-campaigns/index.js:1
-#: build/Blocks/donation-providers/index.js:1
 #: build/Blocks/recurring-due-date/index.js:1
 msgid "Label"
 msgstr ""
@@ -555,6 +749,10 @@ msgid "Maximum amount for other amount field."
 msgstr ""
 
 #: build/Blocks/donation-amounts/index.js:1
+msgid "Other amount text"
+msgstr ""
+
+#: build/Blocks/donation-amounts/index.js:1
 #: build/Blocks/donation-campaigns/index.js:1
 #: build/Blocks/donation-providers/index.js:1
 #: build/Blocks/donation-type/index.js:1
@@ -564,10 +762,6 @@ msgstr ""
 
 #: build/Blocks/donation-amounts/index.js:1
 msgid "Hidden because no amount buttons are configured and the other amount field is disabled."
-msgstr ""
-
-#: build/Blocks/donation-amounts/index.js:1
-msgid "Other amount text"
 msgstr ""
 
 #: build/Blocks/donation-amounts/index.js:1
@@ -899,10 +1093,6 @@ msgstr ""
 #: build/Blocks/donation-form/view.js:3
 #, js-format
 msgid "The maximum donation amount is %1$s%2$s."
-msgstr ""
-
-#: build/Blocks/donation-providers/index.js:1
-msgid "General settings"
 msgstr ""
 
 #: build/Blocks/donation-providers/index.js:1
