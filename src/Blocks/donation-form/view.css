@@ -120,6 +120,7 @@
 	flex-basis: 100%;
 }
 
+.fame-form__submit-status,
 .fame-form__feedback {
 	display: block;
 	font-size: 0.8em;
@@ -178,6 +179,7 @@
 
 .fame-form__submit-status {
 	margin-block: 0 0.5rem;
+	color: var(--fame-clr-danger);
 }
 
 .fame-form__submission-error {

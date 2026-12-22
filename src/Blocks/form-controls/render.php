@@ -38,7 +38,7 @@ $ready_status = __('The form is ready to submit.', 'fame_lahjoitukset');
 <div <?php echo $wrapper_attrs; ?>>
   <p
     id="<?php echo esc_attr($status_id); ?>"
-    class="fame-form__submit-status"
+    class="fame-form__submit-status screen-reader-text"
     data-incomplete-status="<?php echo esc_attr($incomplete_status); ?>"
     data-ready-status="<?php echo esc_attr($ready_status); ?>"><?php echo esc_html($incomplete_status); ?></p>
 
