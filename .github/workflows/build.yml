@@ -245,6 +245,20 @@ jobs:
                   mkdir -p _site/demo
                   cp -r demo/lahjoitin-demo.php demo/lahjoitin-demo _site/demo/
 
+            - name: Generate packages.json from stable release assets
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  TAG: ${{ github.event.release.tag_name }}
+                  BASE_URL: ${{ steps.pages.outputs.base_url }}
+              run: |
+                  if ! gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+                      python3 .github/scripts/composer-repository.py "${TAG#v}" > packages.json; then
+                      echo "::warning::Could not generate the Composer index. Trying the published copy."
+                      curl -fsSL --retry 3 "$BASE_URL/packages.json" -o packages.json
+                  fi
+                  mv packages.json _site/packages.json
+
             - name: Upload Pages artifact
               uses: actions/upload-pages-artifact@v3
               with:

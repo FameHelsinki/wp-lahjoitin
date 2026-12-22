@@ -23,6 +23,34 @@ Learn more at https://lahjoitin.fi
 3. Add the Lahjoitin block to a page using the block editor.
 4. Configure donation options and publish the page.
 
+= Install with Composer =
+
+For new installations, run these commands in the WordPress project root.
+
+    composer config repositories.lahjoitin composer https://famehelsinki.github.io/wp-lahjoitin/
+    composer config allow-plugins.composer/installers true
+    composer require famehelsinki/wp_lahjoitukset
+
+Activate Lahjoitin in WordPress.
+
+= Migrate from a release ZIP =
+
+In composer.json, replace Lahjoitin's package entry in repositories with the following object. Keep any custom installer paths.
+
+    {
+      "type": "composer",
+      "url": "https://famehelsinki.github.io/wp-lahjoitin/"
+    }
+
+= Update with Composer =
+
+Use a version range such as ^1.5 in require.
+
+    composer outdated famehelsinki/wp_lahjoitukset
+    composer update famehelsinki/wp_lahjoitukset
+
+Commit composer.json and composer.lock. For update PRs, enable Composer in .github/dependabot.yml.
+
 == Development ==
 
 Install dependencies:
