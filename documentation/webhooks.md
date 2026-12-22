@@ -20,7 +20,7 @@ PHP constants override environment variables, which override the WordPress setti
 
 ## Events
 
-Each signed JSON event includes `version` (currently `1`), `id`, `type`, `organization.slug` and a `data` object. Events can arrive out of order. The event ID stays the same across delivery attempts.
+Each signed JSON event includes `version` (currently `1`), `id`, `type`, `organization.slug` and a `data` object. Events can arrive out of order. The event ID stays the same across delivery attempts. The receiver accepts IDs of 1–36 visible ASCII characters.
 
 - `donation.completed` signals a successful one-time donation or membership payment.
 - `recurring_donation.started` signals a confirmed recurring agreement. `recurring_donation.charged` means the provider accepted an individual charge. MobilePay may collect the payment later.
@@ -82,7 +82,7 @@ On redelivery, WordPress retries a listener marked `failed` and skips listeners 
 
 If the PHP error log contains `Lahjoitin Webhooks: receipt_storage_failed`, check that WordPress can create, write to and read the webhook receipt table.
 
-WordPress stores delivery metadata and listener outcomes. Daily cleanup removes records older than three days. A delivery received after cleanup can run the listeners again, including a backend retry delayed by an outage. The event body stays in memory during the request. Site listeners and site-wide diagnostics control any additional storage or logging.
+WordPress tracks each listener's result by organization, event ID and listener name. Daily cleanup removes records older than three days. A delivery received after cleanup can run the listeners again, including a backend retry delayed by an outage. The event body stays in memory during the request. Site listeners and site-wide diagnostics control any additional storage or logging.
 
 ## WP-CLI
 

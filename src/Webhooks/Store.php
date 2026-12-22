@@ -27,9 +27,14 @@ final class Store
         return $this->db->prefix . 'fame_lahjoitukset_webhooks_receipts';
     }
 
+    /** @param list<string> $values */
+    private function execute(string $sql, array $values = []): int|bool
+    {
+        $query = $this->db->prepare($sql, $this->table(), ...$values);
+        return $this->withoutErrors(fn () => $this->db->query($query));
+    }
+
     /**
-     * Keep wpdb from printing a receipt query to the response or PHP error log.
-     *
      * @template T
      * @param callable(): T $query
      * @return T
@@ -55,113 +60,106 @@ final class Store
             return true;
         }
 
-        $collation = $this->db->get_charset_collate();
-        $sql = $this->db->prepare(
+        $created = $this->execute(
             "CREATE TABLE IF NOT EXISTS %i (
-                event_key char(64) CHARACTER SET ascii NOT NULL,
-                listener varbinary(64) NOT NULL,
-                organization_key char(64) CHARACTER SET ascii NOT NULL,
-                event_id varbinary(255) NOT NULL,
-                type varbinary(64) NOT NULL,
+                organization_key char(64) NOT NULL,
+                event_id varchar(36) NOT NULL,
+                listener varchar(64) NOT NULL,
+                type varchar(64) NOT NULL,
                 received_at datetime NOT NULL,
-                status varchar(8) CHARACTER SET ascii NOT NULL,
-                token varbinary(36) DEFAULT NULL,
-                PRIMARY KEY (event_key, listener),
-                KEY received_at (received_at),
-                KEY organization_time (organization_key, received_at)
-            ) ENGINE=InnoDB {$collation}",
-            $this->table(),
+                status varchar(8) NOT NULL,
+                token char(36) DEFAULT NULL,
+                PRIMARY KEY (organization_key, event_id, listener),
+                KEY received_at (received_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=ascii COLLATE=ascii_bin"
         );
-        if ($this->withoutErrors(fn () => $this->db->query($sql)) === false) {
+        if ($created === false) {
             return false;
         }
+
         $this->withoutErrors(fn () => update_option(self::SCHEMA_OPTION, '1', false));
         return $this->hasStorage();
     }
 
-    private function key(Event $event): string
+    /** @return array{string, string} Organization key and event ID. */
+    private function key(Event $event): array
     {
-        return hash('sha256', hash('sha256', $event->getOrganizationSlug()) . $event->getId());
+        return [hash('sha256', $event->getOrganizationSlug()), $event->getId()];
     }
 
     /**
-     * Freeze the listener list on the first delivery. The empty listener name is reserved for
-     * the event receipt. Inserting that row and all listener rows in one InnoDB statement
-     * prevents overlapping first deliveries from combining two different listener lists.
-     *
-     * @param list<string> $names
-     * @return array<string,string>|false Listener names mapped to pending, running, failed or done.
+     * @param list<string>|null $names Pass null to look up an existing receipt only.
+     * @return array<string,string>|null|false Listener states, null if absent, false on storage failure.
      */
-    public function begin(Event $event, array $names): array|false
+    public function begin(Event $event, ?array $names): array|null|false
     {
-        $table = $this->table();
-        $key = $this->key($event);
-        $plan = implode(' UNION ALL ', array_merge(["SELECT '' AS listener"], array_fill(0, count($names), 'SELECT %s')));
-        $sql = $this->db->prepare(
-            "INSERT INTO %i (event_key, listener, organization_key, event_id, type, received_at, status)
-             SELECT %s, plan.listener, %s, %s, %s, %s, IF(plan.listener = '', 'receipt', 'pending')
-             FROM ({$plan}) AS plan
-             LEFT JOIN %i AS existing ON existing.event_key = %s AND existing.listener = ''
-             WHERE existing.event_key IS NULL",
-            [$table, $key, hash('sha256', $event->getOrganizationSlug()), $event->getId(), $event->getType(),
-                gmdate('Y-m-d H:i:s', $event->getReceivedAt()->getTimestamp()), ...$names, $table, $key],
-        );
-        // A concurrent delivery may have created the receipt even if this INSERT failed.
-        // The following read confirms the receipt and its original listener list in either case.
-        $this->withoutErrors(fn () => $this->db->query($sql));
+        $states = $this->install() ? $this->listenerStates($event) : false;
+        if ($states !== null || $names === null) {
+            return $states;
+        }
 
-        return $this->listenerStates($event) ?? false;
+        // A shared receipt row prevents concurrent requests from combining listener lists.
+        $pending = array_fill_keys($names, 'pending');
+        ksort($pending, SORT_STRING);
+        [$organization, $id] = $this->key($event);
+        $receivedAt = gmdate('Y-m-d H:i:s', $event->getReceivedAt()->getTimestamp());
+        $values = [];
+        $args = [];
+        foreach (['' => 'receipt'] + $pending as $listener => $status) {
+            $values[] = '(%s, %s, %s, %s, %s, %s)';
+            array_push($args, $organization, $id, $listener, $event->getType(), $receivedAt, $status);
+        }
+        $inserted = $this->execute(
+            'INSERT INTO %i (organization_key, event_id, listener, type, received_at, status) VALUES ' . implode(', ', $values),
+            $args,
+        );
+        // A competing delivery may already have stored the original listener list.
+        return $inserted === count($values) ? $pending : ($this->listenerStates($event) ?? false);
     }
 
     /** @return array<string,string>|null|false Listener states, null if no receipt was found, or false on a storage error. */
-    public function listenerStates(Event $event): array|null|false
+    private function listenerStates(Event $event): array|null|false
     {
         $sql = $this->db->prepare(
-            'SELECT listener, status FROM %i WHERE event_key = %s AND type = %s ORDER BY listener',
-            $this->table(), $this->key($event), $event->getType(),
+            'SELECT listener, status FROM %i WHERE organization_key = %s AND event_id = %s AND type = %s ORDER BY listener',
+            [$this->table(), ...$this->key($event), $event->getType()],
         );
         $rows = $this->withoutErrors(fn () => $this->db->get_results($sql, ARRAY_A));
-        if ($rows === []) {
-            return $this->db->last_error === '' ? null : false;
-        }
-        $states = array_column($rows ?? [], 'status', 'listener');
-        if (($states[''] ?? null) !== 'receipt') {
-            // Only an actual receipt proves an empty listener list.
+        if ($rows === null || $this->db->last_error !== '') {
             return false;
         }
+        $states = array_column($rows, 'status', 'listener');
         unset($states['']);
-        return $states;
+        return $rows === [] ? null : $states;
     }
 
-    /** The caller generates a fresh token for each attempt, including concurrent deliveries. */
     public function claim(Event $event, string $listener, string $token): bool
     {
-        $sql = $this->db->prepare(
+        $changed = $this->execute(
             "UPDATE %i SET status = 'running', token = %s
-             WHERE event_key = %s AND listener = %s AND status IN ('pending', 'failed')",
-            $this->table(), $token, $this->key($event), $listener,
+             WHERE organization_key = %s AND event_id = %s AND listener = %s AND status IN ('pending', 'failed')",
+            [$token, ...$this->key($event), $listener],
         );
-        $changed = $this->withoutErrors(fn () => $this->db->query($sql));
-        // wpdb can reconnect and repeat the UPDATE after the first write succeeded.
+        // wpdb can reconnect and repeat an UPDATE that already succeeded.
         return $changed === 1 || ($changed === 0 && $this->hasOutcome($event, $listener, $token, 'running'));
     }
 
     public function finish(Event $event, string $listener, string $token, bool $success): bool
     {
         $status = $success ? 'done' : 'failed';
-        $sql = $this->db->prepare(
-            "UPDATE %i SET status = %s WHERE event_key = %s AND listener = %s AND status = 'running' AND token = %s",
-            $this->table(), $status, $this->key($event), $listener, $token,
+        $changed = $this->execute(
+            "UPDATE %i SET status = %s WHERE organization_key = %s AND event_id = %s
+             AND listener = %s AND status = 'running' AND token = %s",
+            [$status, ...$this->key($event), $listener, $token],
         );
-        $changed = $this->withoutErrors(fn () => $this->db->query($sql));
         return $changed === 1 || ($changed === 0 && $this->hasOutcome($event, $listener, $token, $status));
     }
 
     private function hasOutcome(Event $event, string $listener, string $token, string $status): bool
     {
         $sql = $this->db->prepare(
-            'SELECT token FROM %i WHERE event_key = %s AND listener = %s AND status = %s AND token = %s',
-            $this->table(), $this->key($event), $listener, $status, $token,
+            'SELECT token FROM %i WHERE organization_key = %s AND event_id = %s AND listener = %s AND status = %s',
+            [$this->table(), ...$this->key($event), $listener, $status],
         );
         return $this->withoutErrors(fn () => $this->db->get_var($sql)) === $token;
     }
@@ -180,8 +178,8 @@ final class Store
                  WHEN COUNT(*) = 1 THEN 'ignored'
                  ELSE 'done' END AS status
              FROM %i WHERE organization_key = %s
-             GROUP BY event_key, event_id, type, received_at
-             ORDER BY received_at DESC, event_key LIMIT 50",
+             GROUP BY event_id, type, received_at
+             ORDER BY received_at DESC, event_id LIMIT 50",
             $this->table(), hash('sha256', $organizationSlug),
         );
         return $this->withoutErrors(fn () => $this->db->get_results($sql, ARRAY_A));
@@ -189,17 +187,13 @@ final class Store
 
     public function cleanup(): bool
     {
-        $sql = $this->db->prepare(
-            'DELETE FROM %i WHERE received_at < %s',
-            $this->table(), gmdate('Y-m-d H:i:s', time() - self::RETENTION_DAYS * DAY_IN_SECONDS),
-        );
-        return $this->withoutErrors(fn () => $this->db->query($sql)) !== false;
+        $cutoff = gmdate('Y-m-d H:i:s', time() - self::RETENTION_DAYS * DAY_IN_SECONDS);
+        return $this->execute('DELETE FROM %i WHERE received_at < %s', [$cutoff]) !== false;
     }
 
     public function drop(): void
     {
-        $sql = $this->db->prepare('DROP TABLE IF EXISTS %i', $this->table());
-        if ($this->withoutErrors(fn () => $this->db->query($sql)) !== false) {
+        if ($this->execute('DROP TABLE IF EXISTS %i') !== false) {
             delete_option(self::SCHEMA_OPTION);
         }
     }

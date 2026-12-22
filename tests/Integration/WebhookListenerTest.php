@@ -175,22 +175,36 @@ final class WebhookListenerTest extends WebhookTestCase
         self::assertSame(['original'], $ran);
     }
 
-    public function testOnlyOneDeliveryCanClaimTheSamePendingListener(): void
+    public function testConcurrentDeliveriesKeepTheFirstListenerListAndAllowOnlyOneClaim(): void
     {
         $this->withSecondStore(function (Store $otherStore): void {
             $event = Event::fromBody($this->body('claim-race'), new \DateTimeImmutable());
             $firstToken = wp_generate_uuid4();
             $secondToken = wp_generate_uuid4();
 
-            // Both deliveries read pending before either tries to start the listener.
-            self::assertSame(['mail' => 'pending'], $this->store->begin($event, ['mail']));
-            self::assertSame(['mail' => 'pending'], $otherStore->begin($event, ['mail', 'crm']));
+            // Simulate another request committing a different listener list before our INSERT.
+            $compete = static function (string $sql) use ($event, $otherStore): string {
+                static $started = false;
+                if (!$started && str_starts_with($sql, 'INSERT') && str_contains($sql, 'webhooks_receipts')) {
+                    $started = true;
+                    self::assertSame(['mail' => 'pending'], $otherStore->begin($event, ['mail']));
+                }
+                return $sql;
+            };
+            $errors = $GLOBALS['EZSQL_ERROR'] ?? [];
+            add_filter('query', $compete);
+            try {
+                self::assertSame(['mail' => 'pending'], $this->store->begin($event, ['mail', 'crm']));
+            } finally {
+                remove_filter('query', $compete);
+                $GLOBALS['EZSQL_ERROR'] = $errors;
+            }
             self::assertTrue($this->store->claim($event, 'mail', $firstToken));
             self::assertFalse($otherStore->claim($event, 'mail', $secondToken));
 
             self::assertFalse($otherStore->finish($event, 'mail', $secondToken, true));
             self::assertTrue($this->store->finish($event, 'mail', $firstToken, true));
-            self::assertSame(['mail' => 'done'], $otherStore->listenerStates($event));
+            self::assertSame(['mail' => 'done'], $otherStore->begin($event, null));
         });
     }
 
@@ -293,7 +307,7 @@ final class WebhookListenerTest extends WebhookTestCase
             'schema unavailable' => ['CREATE'],
             'schema version write failed' => ['UPDATE', true],
             'insert failed without an existing receipt' => ['INSERT'],
-            'insert succeeded but receipt cannot be verified' => ['SELECT'],
+            'receipt lookup failed' => ['SELECT'],
         ];
     }
 
@@ -354,6 +368,8 @@ final class WebhookListenerTest extends WebhookTestCase
             self::assertSame(['status' => 'processed'], $response->get_data());
         }
         self::assertSame(['test-org', 'new-org'], $organizations);
+        self::assertSame([], $this->store->recentEvents('unrelated-org'));
+        self::assertSame(['shared-id'], array_column($this->store->recentEvents('test-org'), 'event_id'));
     }
 
     /** Dispatch a new request with a separate set of registered plugins or database connection. */

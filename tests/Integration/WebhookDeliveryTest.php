@@ -118,6 +118,20 @@ final class WebhookDeliveryTest extends WebhookTestCase
         }
     }
 
+    public function testEventIdsMustFitTheReceiptKeyWithoutTruncationOrFolding(): void
+    {
+        $this->registry->listen('*', 'mail', static function (): void {});
+        $this->receiver->register();
+        $id = '019343aa-1245-7df0-8934-a0ac55137b9f';
+        foreach ([$id . 'x', 'event ', 'ää'] as $invalid) {
+            self::assertSame(400, $this->deliver($this->body($invalid))->get_status());
+        }
+        self::assertSame([], $this->store->recentEvents('test-org'));
+        foreach ([$id, strtoupper($id)] as $valid) {
+            self::assertSame('processed', $this->deliver($this->body($valid))->get_data()['status']);
+        }
+    }
+
     public function testListenerOutputCannotLeakIntoTheRestResponse(): void
     {
         $this->receiver->register();

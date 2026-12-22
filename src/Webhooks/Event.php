@@ -35,9 +35,8 @@ final readonly class Event
         if (!$value instanceof stdClass
             || ($value->version ?? null) !== 1
             || !is_string($value->id ?? null)
-            || trim($value->id) === ''
-            || strlen($value->id) > 255
-            || preg_match('/[\x00-\x1f\x7f]/', $value->id) === 1
+            // Keep receipt keys within the ASCII column and exclude space-padded aliases.
+            || preg_match('/\A[\x21-\x7e]{1,36}\z/', $value->id) !== 1
             || !is_string($value->type ?? null)
             || !self::validType($value->type)
             || !(($value->organization ?? null) instanceof stdClass)
