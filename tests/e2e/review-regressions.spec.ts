@@ -696,8 +696,33 @@ test('default labels can be cleared and typed as part of a custom label', async 
 	await label.pressSequentially('A & B')
 	await expect(single).toHaveAccessibleName('A & B')
 
+	const column = find(await editor.getBlocks({ full: true }), 'core/column')
+	await editor.insertBlock(
+		{
+			name: 'famehelsinki/donation-campaigns',
+			attributes: { campaigns: ['Spring', 'Autumn'], label: 'Campaign' },
+		},
+		{ clientId: column.clientId }
+	)
+	const campaigns = editor.canvas.locator('[data-type="famehelsinki/donation-campaigns"]')
+	const preview = campaigns.getByRole('combobox')
+	await expect(preview).toBeDisabled()
+	await expect(preview).toHaveAccessibleName('Campaign')
+	const campaignLabel = campaigns.getByRole('textbox', { name: 'Label', exact: true })
+	await campaignLabel.click()
+	await campaignLabel.pressSequentially('Campaign! A & B')
+	await expect(page.getByRole('textbox', { name: 'Label', exact: true })).toHaveValue(
+		'Campaign! A & B'
+	)
+	await expect(preview).toHaveAccessibleName('Campaign! A & B')
+	await page.getByRole('textbox', { name: 'Dropdown placeholder' }).fill('Select a tag')
+	await expect(preview.locator('option:checked')).toHaveText('Select a tag')
+
 	const id = await editor.publishPost()
 	await page.goto(`/?p=${id}`)
+	const select = page.getByRole('combobox', { name: 'Campaign! A & B' })
+	await expect(select).toBeEnabled()
+	await expect(select.locator('option:checked')).toHaveText('Select a tag')
 	await expect(page.getByRole('radio', { name: 'Paytrail!', exact: true })).toBeVisible()
 	await expect(page.getByRole('radio', { name: 'Mobilepay', exact: true })).toBeVisible()
 })

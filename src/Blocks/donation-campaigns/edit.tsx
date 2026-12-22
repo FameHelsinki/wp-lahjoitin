@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
 import { __ } from '@wordpress/i18n'
-import { InspectorControls, useBlockProps } from '@wordpress/block-editor'
+import { InspectorControls, RichText, useBlockProps } from '@wordpress/block-editor'
 import { PanelBody, TextControl, ToggleControl, Button } from '@wordpress/components'
+import { create, getTextContent, toHTMLString } from '@wordpress/rich-text'
 import { EditProps } from '../common/types.ts'
 import { localizedDefault, useEditableLabels } from '../common/localized-default.ts'
 import { captionStrings } from '../common/strings.ts'
@@ -18,6 +19,7 @@ type Attributes = {
 export default function Edit({
 	attributes,
 	setAttributes,
+	clientId,
 }: EditProps<Attributes>): React.JSX.Element {
 	const { campaigns, label, placeholder = '', showLabel } = attributes
 	const strings = captionStrings('label')
@@ -31,6 +33,7 @@ export default function Edit({
 		'Campaign'
 	)
 	const defaultPlaceholder = __('Select campaign', 'fame_lahjoitukset')
+	const previewId = `campaigns-preview-${clientId}`
 	// Fewer than two campaigns means there is nothing to choose from: the value
 	// is submitted with a hidden input and no label is rendered at all.
 	const visible = campaigns.length > 1
@@ -163,14 +166,27 @@ export default function Edit({
 					) : (
 						<>
 							{showLabel && (
-								<label htmlFor="campaigns-preview" className="fame-form__label">
-									{localizedLabel}
-								</label>
+								<RichText
+									tagName="label"
+									htmlFor={previewId}
+									className="fame-form__label"
+									identifier="label"
+									aria-label={strings.captionLabel}
+									placeholder={translatedLabel}
+									allowedFormats={[]}
+									disableLineBreaks
+									value={toHTMLString({
+										value: create({ text: labelProps.value }),
+									})}
+									onChange={html =>
+										labelProps.onChange(getTextContent(create({ html })))
+									}
+								/>
 							)}
 							<select
-								id="campaigns-preview"
+								id={previewId}
 								className="fame-form__input"
-								aria-label={showLabel ? undefined : localizedLabel}
+								aria-label={localizedLabel}
 								defaultValue=""
 								disabled
 							>
