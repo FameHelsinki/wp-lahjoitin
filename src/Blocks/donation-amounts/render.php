@@ -133,7 +133,7 @@ $wrapper_class = $visible
 
 $wrapper_attrs = get_block_wrapper_attributes([
   'class' => $wrapper_class,
-  'style' => '--amount-cols:' . esc_attr((string) $cols_amounts) . ';',
+  'style' => '--fame-amount-cols:' . esc_attr((string) $cols_amounts) . ';',
 ]);
 
 if (!$visible) : ?>

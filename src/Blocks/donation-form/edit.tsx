@@ -161,34 +161,37 @@ export default function Edit({
 
 	type ThemeVars = Partial<
 		Record<
-			| '--primary-color'
-			| '--secondary-color'
-			| '--button-border-color'
-			| '--third-color'
-			| '--border-radius'
-			| '--border-width'
-			| '--text-field-border-radius'
+			| '--fame-primary-color'
+			| '--fame-secondary-color'
+			| '--fame-button-border-color'
+			| '--fame-third-color'
+			| '--fame-border-radius'
+			| '--fame-border-width'
+			| '--fame-text-field-border-radius'
 			| '--fame-clr-danger'
-			| '--section-label-color'
-			| '--section-label-font-size'
-			| '--section-label-font-weight'
+			| '--fame-section-label-color'
+			| '--fame-section-label-font-size'
+			| '--fame-section-label-font-weight'
 			| '--fame-form-max-width',
 			string
 		>
 	>
 
 	const styleVars: React.CSSProperties & ThemeVars = {
-		'--primary-color': colorValue(primaryColor, '#000000'),
-		'--secondary-color': colorValue(secondaryColor, '#FFFFFF'),
-		'--button-border-color': colorValue(buttonBorderColor, colorValue(primaryColor, '#000000')),
-		'--third-color': colorValue(thirdColor, '#444'),
-		'--border-radius': cssLength(borderRadius, '0px'),
-		'--border-width': cssLength(borderWidth, '1px'),
-		'--text-field-border-radius': cssLength(textFieldBorderRadius, '0px'),
+		'--fame-primary-color': colorValue(primaryColor, '#000000'),
+		'--fame-secondary-color': colorValue(secondaryColor, '#FFFFFF'),
+		'--fame-button-border-color': colorValue(
+			buttonBorderColor,
+			colorValue(primaryColor, '#000000')
+		),
+		'--fame-third-color': colorValue(thirdColor, '#444'),
+		'--fame-border-radius': cssLength(borderRadius, '0px'),
+		'--fame-border-width': cssLength(borderWidth, '1px'),
+		'--fame-text-field-border-radius': cssLength(textFieldBorderRadius, '0px'),
 		'--fame-clr-danger': colorValue(dangerColor, '#dc3545'),
-		'--section-label-color': colorValue(sectionLabelColor, 'inherit'),
-		'--section-label-font-size': cssLength(sectionLabelFontSize, '1.25em'),
-		'--section-label-font-weight': sectionLabelFontWeight || undefined,
+		'--fame-section-label-color': colorValue(sectionLabelColor, 'inherit'),
+		'--fame-section-label-font-size': cssLength(sectionLabelFontSize, '1.25em'),
+		'--fame-section-label-font-weight': sectionLabelFontWeight || undefined,
 		'--fame-form-max-width': widthLimit,
 		// The editor applies its own content width to the block wrapper.
 		width: widthLimit ? '100%' : undefined,

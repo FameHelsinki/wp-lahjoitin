@@ -27,3 +27,12 @@ any other `e2e-*` slug behaves as an unreachable backend. On failure, traces
 land in `tests/e2e/artifacts/` (`npx playwright show-trace <trace.zip>`).
 
 First-time e2e setup: `npx playwright install chromium`.
+
+## Block version check
+
+WordPress uses the `version` in each `block.json` as the `?ver=` value of the
+block stylesheets. When the CSS of a block changes, change its `version` too.
+Otherwise browsers and CDNs can keep the old CSS after a release.
+
+On pull requests, the `block-versions` CI job fails when a `.css` file in
+`src/Blocks/<block>/` changes but the `version` of that block does not.
