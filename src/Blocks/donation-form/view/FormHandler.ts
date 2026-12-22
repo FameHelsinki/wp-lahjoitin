@@ -37,6 +37,7 @@ export default class FormHandler {
 	#dueDateSections: NodeListOf<HTMLElement>
 	#dueDateInputs: NodeListOf<HTMLSelectElement | HTMLInputElement>
 	#submitting = false
+	#submitAttempted = false
 	#hasUnmappedError = false
 
 	get form() {
@@ -270,6 +271,7 @@ export default class FormHandler {
 	async #onSubmit(event: SubmitEvent) {
 		event.preventDefault()
 		if (this.#submitting) return
+		this.#submitAttempted = true
 
 		this.#filterProvidersByType()
 		this.#filterDueDateByType()
@@ -488,6 +490,8 @@ export default class FormHandler {
 		})
 
 		if (this.#submitStatus) {
+			const showError = this.#submitAttempted && !complete
+			this.#submitStatus.classList.toggle('screen-reader-text', !showError)
 			const message = complete
 				? this.#submitStatus.dataset.readyStatus
 				: this.#submitStatus.dataset.incompleteStatus

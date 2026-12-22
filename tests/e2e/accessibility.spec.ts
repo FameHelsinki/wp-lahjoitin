@@ -479,17 +479,28 @@ test.describe('donation form accessibility', () => {
 		).toBe(true)
 	})
 
-	test('submit status describes the button without making live announcements', async ({
+	test('submit status describes the button but only shows errors after a submit attempt', async ({
 		page,
 	}) => {
-		await page.goto(fixtures['all-features']!.url)
+		await page.goto(fixtures['required-phone']!.url)
 		const form = page.locator(formSelector)
 		const submit = form.locator('button[type="submit"]')
 		const statusId = await submit.getAttribute('aria-describedby')
 		const status = form.locator(`#${statusId}`)
 
-		await expect(status).toHaveText('The form has incomplete or invalid fields.')
+		await expect(submit).toHaveAccessibleDescription(
+			'The form has incomplete or invalid fields.'
+		)
+		await expect(status).toHaveClass(/screen-reader-text/)
 		await expect(status).not.toHaveAttribute('aria-live')
+
+		await submit.press('Enter')
+		await expect(status).not.toHaveClass(/screen-reader-text/)
+		await expect(status).toBeVisible()
+
+		await form.locator('input[name="phone"]').fill('+358 40 123 4567')
+		await expect(status).toHaveClass(/screen-reader-text/)
+		await expect(submit).toHaveAccessibleDescription('The form is ready to submit.')
 	})
 
 	test('untouched required fields do not receive native invalid events during readiness checks', async ({
@@ -1238,6 +1249,7 @@ test.describe('donation form accessibility', () => {
 			document.documentElement.style.fontSize = '200%'
 		})
 		const form = page.locator(formSelector)
+		await form.locator('button[type="submit"]').press('Enter')
 
 		const layout = await form.evaluate(element => {
 			const clippedText = Array.from(
