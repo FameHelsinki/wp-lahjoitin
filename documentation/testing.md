@@ -50,3 +50,12 @@ It runs only during that request, so **Registered listeners** stays empty.
 
 - Expect `HTTP 200 processed` and **Done** under **Recent webhook events**.
 - Replace `donation.completed` with `recurring_donation.started` to test the missing listener response (`HTTP 503`).
+
+## Block version check
+
+WordPress uses the `version` in each `block.json` as the `?ver=` value of the
+block stylesheets. When the CSS of a block changes, change its `version` too.
+Otherwise browsers and CDNs can keep the old CSS after a release.
+
+On pull requests, the `block-versions` CI job fails when a `.css` file in
+`src/Blocks/<block>/` changes but the `version` of that block does not.

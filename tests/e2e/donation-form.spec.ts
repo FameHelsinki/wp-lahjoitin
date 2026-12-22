@@ -58,6 +58,8 @@ test.describe('donation form', () => {
 		const single = donationType.locator('input[type="radio"][value="single"]')
 		const recurring = donationType.locator('input[type="radio"][value="recurring"]')
 		await expect(single).toBeChecked()
+		await expect(single).toHaveAccessibleName('Single')
+		await expect(recurring).toHaveAccessibleName('Recurring')
 		await expect(
 			single.locator('xpath=ancestor::label').locator('.donation-type__checkmark')
 		).toBeVisible()

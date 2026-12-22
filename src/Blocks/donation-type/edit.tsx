@@ -21,7 +21,7 @@ import {
 	localizedDonationTypeLabel,
 } from '../common/donation-type.ts'
 import { EditProps } from '../common/types.ts'
-import { localizedDefault } from '../common/localized-default.ts'
+import { useEditableLabels } from '../common/localized-default.ts'
 import { captionStrings } from '../common/strings.ts'
 import DonationTypes from './DonationTypes.tsx'
 
@@ -49,7 +49,13 @@ export default function Edit({
 	const { types, value, legendAlign = 'left' } = attributes
 	const strings = captionStrings('legend')
 	const translatedLegend = __('Donation type', 'fame_lahjoitukset')
-	const localizedLegend = localizedDefault(attributes.legend, 'Donation type', translatedLegend)
+	const getLabelProps = useEditableLabels()
+	const legendProps = getLabelProps(
+		'legend',
+		attributes.legend,
+		next => setAttributes({ legend: next }),
+		'Donation type'
+	)
 	const legendStyle = {
 		textAlign: legendAlign as CSSProperties['textAlign'],
 		fontFamily: 'inherit',
@@ -123,9 +129,9 @@ export default function Edit({
 					<TextControl
 						label={strings.captionLabel}
 						help={strings.captionHelp}
-						value={localizedLegend}
+						placeholder={translatedLegend}
+						{...legendProps}
 						disabled={!visible}
-						onChange={legend => setAttributes({ legend })}
 					/>
 
 					<div
@@ -175,8 +181,7 @@ export default function Edit({
 								aria-label={strings.captionLabel}
 								placeholder={translatedLegend}
 								allowedFormats={[]}
-								value={localizedLegend}
-								onChange={legend => setAttributes({ legend })}
+								{...legendProps}
 								style={legendStyle}
 							/>
 						)}

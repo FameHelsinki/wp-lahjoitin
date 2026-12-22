@@ -10,6 +10,7 @@ use WP_UnitTestCase;
 final class BlocksTest extends WP_UnitTestCase
 {
     private const BLOCKS = [
+        'famehelsinki/campaign-progress',
         'famehelsinki/contact-form',
         'famehelsinki/donation-amounts',
         'famehelsinki/donation-campaigns',
@@ -39,6 +40,31 @@ final class BlocksTest extends WP_UnitTestCase
         $viewScript = reset($block->view_script_handles);
         $data = wp_scripts()->get_data($viewScript, 'data');
         $this->assertStringContainsString('backend_url', (string) $data);
+    }
+
+    public function testCampaignProgressPlaceholderRespectsDisplayOptions(): void
+    {
+        $block = WP_Block_Type_Registry::get_instance()->get_registered('famehelsinki/campaign-progress');
+        $viewScript = reset($block->view_script_handles);
+        $this->assertStringContainsString('backend_url', (string) wp_scripts()->get_data($viewScript, 'data'));
+
+        $html = new \WP_HTML_Tag_Processor(do_blocks(
+            '<!-- wp:famehelsinki/campaign-progress {"campaign":"Kevät 2026","showName":false} /-->'
+        ));
+        $this->assertTrue($html->next_tag(['class_name' => 'fame-progress']));
+        $this->assertSame('Kevät 2026', $html->get_attribute('data-campaign'));
+        $options = json_decode((string) $html->get_attribute('data-options'), true);
+        $this->assertFalse($options['showName']);
+        $this->assertTrue($options['showAmounts']);
+
+        $this->assertTrue($html->next_tag(['class_name' => 'fame-progress__skeleton']));
+        $this->assertSame('true', $html->get_attribute('aria-hidden'));
+        $this->assertFalse($html->next_tag(['class_name' => 'fame-progress__name']));
+    }
+
+    public function testCampaignProgressIsNotRenderedWithoutCampaign(): void
+    {
+        $this->assertSame('', trim(do_blocks('<!-- wp:famehelsinki/campaign-progress /-->')));
     }
 
     public function testIncompleteDonationFormFailsSafely(): void
@@ -78,12 +104,12 @@ final class BlocksTest extends WP_UnitTestCase
         $html = new \WP_HTML_Tag_Processor($rendered);
         self::assertTrue($html->next_tag(['class_name' => 'wp-block-famehelsinki-donation-form']));
         $style = (string) $html->get_attribute('style');
-        self::assertStringContainsString('--primary-color:rgb(30 30 30)', $style);
-        self::assertStringContainsString('--section-label-color:light-dark(#fff, #000)', $style);
+        self::assertStringContainsString('--fame-primary-color:rgb(30 30 30)', $style);
+        self::assertStringContainsString('--fame-section-label-color:light-dark(#fff, #000)', $style);
         self::assertStringContainsString('color:#123456', $style);
         self::assertStringContainsString('margin-top:12px', $style);
         self::assertStringContainsString('font-size:22px', $style);
-        self::assertStringNotContainsString('--section-label-font-weight:', $style);
+        self::assertStringNotContainsString('--fame-section-label-font-weight:', $style);
         self::assertStringContainsString('fame-form--editable-layout', (string) $html->get_attribute('class'));
         self::assertStringContainsString('<form', $rendered);
     }

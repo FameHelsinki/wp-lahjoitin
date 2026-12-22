@@ -1,0 +1,198 @@
+/**
+ * Campaign progress. Themes can set the custom properties:
+ * --fame-progress-fill, --fame-progress-track, --fame-progress-height and
+ * --fame-progress-radius.
+ */
+
+.fame-progress {
+	--fame-progress-accent: var(--fame-progress-fill, var(--fame-primary-color, currentcolor));
+	box-sizing: border-box;
+	overflow-wrap: anywhere;
+
+	/* Give flex and grid layouts a preferred width that can still shrink. */
+	container-type: inline-size;
+	contain-intrinsic-inline-size: 16rem;
+	min-inline-size: 0;
+}
+
+.fame-progress[hidden] {
+	display: none;
+}
+
+/* Reserve the actual text baselines, including the smaller goal amount. */
+.fame-progress__skeleton :empty:not(.fame-progress__bar)::before {
+	content: "\00a0";
+}
+
+.fame-progress__skeleton :empty:not(.fame-progress__bar) {
+	max-inline-size: 100%;
+	background: currentcolor;
+	opacity: 0.1;
+	clip-path: inset(25% 0 round 0.2em);
+}
+
+.fame-progress__skeleton .fame-progress__name {
+	inline-size: 7em;
+	margin-inline: auto;
+}
+
+.fame-progress__skeleton .fame-progress__raised {
+	inline-size: 3.8em;
+}
+
+.fame-progress__skeleton .fame-progress__goal {
+	inline-size: 7.5em;
+}
+
+.fame-progress__skeleton .fame-progress__percent {
+	inline-size: 2.4em;
+}
+
+.fame-progress__skeleton .fame-progress__donors {
+	inline-size: 8em;
+}
+
+.fame-progress__skeleton .fame-progress__end-date {
+	inline-size: 9.5em;
+}
+
+@media (scripting: none) {
+
+	.fame-progress--loading {
+		display: none;
+	}
+}
+
+.fame-progress__name {
+	color: var(--fame-section-label-color, inherit);
+	font-size: var(--fame-section-label-font-size, 1.25em);
+	font-weight: var(--fame-section-label-font-weight, inherit);
+	line-height: 1.3;
+	text-align: center;
+}
+
+.fame-progress__name + * {
+	margin-block-start: 1.1em;
+}
+
+.fame-progress__summary,
+.fame-progress__amounts {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25em 0.75em;
+	overflow-wrap: break-word;
+}
+
+/* Wrap the percentage before breaking a number when text is enlarged. */
+.fame-progress__amounts {
+	flex: 1 1 min-content;
+	column-gap: 0.5em;
+	min-inline-size: 0;
+}
+
+.fame-progress__raised,
+.fame-progress__percent {
+	max-inline-size: 100%;
+	font-size: clamp(1.125em, 3.8cqi, 1.4em);
+	font-weight: 700;
+	letter-spacing: -0.025em;
+	line-height: 1.1;
+}
+
+.fame-progress__percent {
+	margin-inline-start: auto;
+	color: var(--fame-progress-accent);
+}
+
+.fame-progress__goal {
+	max-inline-size: 100%;
+	font-size: max(0.875rem, 0.875em);
+	line-height: 1.35;
+}
+
+.fame-progress__summary + .fame-progress__bar {
+	margin-block-start: 0.65em;
+}
+
+.fame-progress__bar {
+	block-size: var(--fame-progress-height, 0.75rem);
+	overflow: hidden;
+	border-radius: var(--fame-progress-radius, var(--fame-border-radius, 0));
+	background: var(--fame-progress-track, color-mix(in srgb, var(--fame-progress-accent) 20%, transparent));
+}
+
+.fame-progress__fill {
+	block-size: 100%;
+	border-radius: inherit;
+	background: var(--fame-progress-accent);
+}
+
+.fame-progress__details {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.5em 1em;
+	font-size: max(0.875rem, 0.833em);
+	line-height: 1.4;
+}
+
+.fame-progress__summary + .fame-progress__details,
+.fame-progress__bar + .fame-progress__details {
+	margin-block-start: 1.1em;
+}
+
+.fame-progress__donors,
+.fame-progress__end-date {
+	display: flex;
+	align-items: center;
+	gap: 0.45em;
+}
+
+.fame-progress__details svg {
+	flex: none;
+	inline-size: 1.23em;
+	block-size: 1.23em;
+	fill: none;
+	stroke: currentcolor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+@container (max-inline-size: 24em) {
+
+	.fame-progress__goal,
+	.fame-progress__details {
+		font-size: max(0.875rem, 0.78em);
+	}
+}
+
+/* Wrap the same rows before and after the translated text arrives. */
+@container (max-inline-size: 18em) {
+
+	.fame-progress__details {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+
+@container (max-inline-size: 15em) {
+
+	.fame-progress__amounts {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+
+@media (forced-colors: active) {
+
+	.fame-progress__bar {
+		outline: 1px solid CanvasText;
+	}
+
+	.fame-progress__fill {
+		background: CanvasText;
+		forced-color-adjust: none;
+	}
+}

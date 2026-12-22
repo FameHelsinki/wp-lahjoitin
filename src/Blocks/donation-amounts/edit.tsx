@@ -21,7 +21,7 @@ import {
 	useEnabledDonationTypes,
 } from '../common/donation-type.ts'
 import { EditProps } from '../common/types.ts'
-import { localizedDefault } from '../common/localized-default.ts'
+import { useEditableLabels } from '../common/localized-default.ts'
 import { captionStrings } from '../common/strings.ts'
 import {
 	AmountSetting,
@@ -112,10 +112,13 @@ export default function Edit({
 	const currentType = useCurrentDonationType(clientId)
 	const current = settings?.find(({ type }) => type === currentType)
 	const strings = captionStrings('legend')
-	const localizedLegend = localizedDefault(
-		localizedDefault(legend, 'Amount', DEFAULT_LEGEND),
-		'Donation amount',
-		DEFAULT_LEGEND
+	const getLabelProps = useEditableLabels()
+	const legendProps = getLabelProps(
+		'legend',
+		legend,
+		next => setAttributes({ legend: next }),
+		'Amount',
+		'Donation amount'
 	)
 
 	useEffect(() => {
@@ -178,7 +181,7 @@ export default function Edit({
 
 	const blockProps = useBlockProps({
 		className: 'fame-form__fieldset--amounts',
-		style: { ['--amount-cols' as any]: String(colsAmounts) },
+		style: { ['--fame-amount-cols' as any]: String(colsAmounts) },
 	})
 
 	// Use effect hook should ensure that settings will be set to an array.
@@ -213,9 +216,9 @@ export default function Edit({
 					<TextControl
 						label={strings.captionLabel}
 						help={strings.captionHelp}
-						value={localizedLegend}
+						placeholder={DEFAULT_LEGEND}
+						{...legendProps}
 						disabled={!visible}
-						onChange={value => setAttributes({ legend: value })}
 					/>
 					{settings.some(({ amounts }) => amounts?.length) && (
 						<RangeControl
@@ -282,8 +285,7 @@ export default function Edit({
 						aria-label={strings.captionLabel}
 						placeholder={DEFAULT_LEGEND}
 						allowedFormats={[]}
-						value={localizedLegend}
-						onChange={value => setAttributes({ legend: value })}
+						{...legendProps}
 						style={{
 							textAlign: legendAlign as CSSProperties['textAlign'],
 						}}

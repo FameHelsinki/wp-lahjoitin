@@ -65,7 +65,7 @@ class Settings implements ComponentInterface
         $this->settings->register(self::MENU_SLUG);
 
         \add_options_page(
-            __('Fame lahjoitukset settings', 'fame_lahjoitukset'),
+            __('Lahjoitin.fi settings', 'fame_lahjoitukset'),
             __('Lahjoitukset', 'fame_lahjoitukset'),
             'manage_options',
             self::MENU_SLUG,
@@ -212,6 +212,40 @@ class Settings implements ComponentInterface
         } catch (\InvalidArgumentException) {
             return null;
         }
+    }
+
+    /**
+     * Returns the public campaigns of this organization for the block editor.
+     *
+     * The entries keep the shape of the lahjoitin API `/campaigns/{slug}`
+     * endpoint. The result is not cached: only the editor uses it, and a new
+     * campaign must be available immediately. The website gets its numbers
+     * directly from the API in the browser.
+     *
+     * @return list<array<string, mixed>>|null
+     *   The campaigns, or null when the slug is missing or the request fails.
+     */
+    public function getPublicCampaigns(): ?array
+    {
+        $slug = $this->getSlug();
+        if ($slug === '') {
+            return null;
+        }
+
+        $response = wp_remote_get($this->getBackendUrl() . '/campaigns/' . rawurlencode($slug), ['timeout' => 5]);
+        if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) {
+            return null;
+        }
+
+        $decoded = json_decode(wp_remote_retrieve_body($response), true);
+        if (!is_array($decoded)) {
+            return null;
+        }
+
+        return array_values(array_filter(
+            $decoded,
+            static fn(mixed $entry): bool => is_array($entry) && isset($entry['machine_name'], $entry['name']),
+        ));
     }
 
     /**

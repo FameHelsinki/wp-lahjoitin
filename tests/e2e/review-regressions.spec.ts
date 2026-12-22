@@ -467,7 +467,7 @@ test('functional palette colors render and an unset legend weight respects the t
 	await expect(input).toHaveCSS('color', 'rgb(38, 70, 83)')
 	await expect(form.locator('legend').first()).toHaveCSS('font-weight', '600')
 	await expect(page.locator('.fame-form--editable-layout')).toHaveCSS(
-		'--primary-color',
+		'--fame-primary-color',
 		'rgb(30 30 30)'
 	)
 	await expect(form.locator('.fame-form__terms')).toBeHidden()
@@ -612,6 +612,94 @@ test('the form inserter offers optional sections and inserts headings before sub
 	await expect(
 		form.locator('[data-type="core/heading"] + [data-type="famehelsinki/form-controls"]')
 	).toHaveCount(1)
+})
+
+test('legacy labels use placeholders on load and after Undo', async ({
+	admin,
+	editor,
+	page,
+	requestUtils,
+}) => {
+	await setOrganization(requestUtils)
+	const content = readFileSync(resolve('tests/e2e/fixtures/legacy-donation-form.html'), 'utf8')
+		.replace('form-controls /-->', 'form-controls {"submitLabelSingle":"Donate"} /-->')
+		.replace('"label":"Paytrail"', '"label":"Checkout"')
+	const post = await requestUtils.rest({
+		path: '/wp/v2/posts',
+		method: 'POST',
+		data: { title: 'Legacy labels', status: 'publish', content },
+	})
+	await admin.editPost(post.id)
+	await editor.selectBlocks(
+		editor.canvas.locator('[data-type="famehelsinki/donation-providers"]')
+	)
+	await editor.openDocumentSettingsSidebar()
+	const paytrail = page.getByRole('textbox', { name: 'Paytrail label' }).first()
+	await expect(paytrail).toHaveValue('')
+	await expect(paytrail).toHaveAttribute('placeholder', 'Paytrail')
+
+	const controls = editor.canvas.locator('[data-type="famehelsinki/form-controls"]')
+	await editor.selectBlocks(controls)
+	const submit = page.getByRole('textbox', { name: 'Single button text' })
+	await expect(submit).toHaveValue('')
+	await submit.fill('X')
+	await expect(submit).toHaveValue('X')
+	await editor.selectBlocks(controls)
+	await page.keyboard.press('ControlOrMeta+z')
+	await expect.poll(() => editor.getEditedPostContent()).toContain('"submitLabelSingle":"Donate"')
+	await editor.selectBlocks(controls)
+	await expect(submit).toHaveValue('')
+	await expect(submit).toHaveAttribute('placeholder', 'Donate')
+
+	const button = controls.locator('button[contenteditable="true"]')
+	await button.click()
+	await button.pressSequentially('Donate!')
+	await expect(submit).toHaveValue('Donate!')
+})
+
+test('default labels can be cleared and typed as part of a custom label', async ({
+	admin,
+	editor,
+	page,
+	requestUtils,
+}) => {
+	await setOrganization(requestUtils)
+	await admin.createNewPost({ title: 'Editable labels' })
+	await editor.insertBlock({ name: 'famehelsinki/donation-form' })
+	await editor.selectBlocks(editor.canvas.locator('[data-type="famehelsinki/form-controls"]'))
+	await editor.openDocumentSettingsSidebar()
+	const submit = page.getByRole('textbox', { name: 'Single button text' })
+	await submit.pressSequentially('Donate!')
+	await expect(submit).toHaveValue('Donate!')
+
+	const providers = editor.canvas.locator('[data-type="famehelsinki/donation-providers"]')
+	await editor.selectBlocks(providers)
+	await page.getByRole('checkbox', { name: 'Mobilepay', exact: true }).check()
+	const paytrail = page.getByRole('textbox', { name: 'Paytrail label' })
+	await expect(paytrail).toHaveValue('')
+	await expect(paytrail).toHaveAttribute('placeholder', 'Paytrail')
+	await paytrail.pressSequentially('Paytrail!')
+	await expect(providers.getByRole('textbox', { name: 'Paytrail' })).toHaveText('Paytrail!')
+
+	const mobile = page.getByRole('textbox', { name: 'Mobilepay label' })
+	await mobile.fill('Mobile')
+	await providers.getByRole('textbox', { name: 'Mobilepay' }).fill('')
+	await expect(mobile).toHaveValue('')
+	await expect(mobile).toHaveAttribute('placeholder', 'Mobilepay')
+
+	const types = editor.canvas.locator('[data-type="famehelsinki/donation-type"]')
+	await editor.selectBlocks(types)
+	await page.getByRole('checkbox', { name: 'Recurring' }).check()
+	const single = types.locator('input[value="single"]')
+	const label = single.locator('xpath=ancestor::label').getByRole('textbox')
+	await label.click()
+	await label.pressSequentially('A & B')
+	await expect(single).toHaveAccessibleName('A & B')
+
+	const id = await editor.publishPost()
+	await page.goto(`/?p=${id}`)
+	await expect(page.getByRole('radio', { name: 'Paytrail!', exact: true })).toBeVisible()
+	await expect(page.getByRole('radio', { name: 'Mobilepay', exact: true })).toBeVisible()
 })
 
 test('an added field uses a stable automatic key with an override in Advanced', async ({
