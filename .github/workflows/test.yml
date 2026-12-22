@@ -93,6 +93,33 @@ jobs:
                       tests/e2e/artifacts/report
                   if-no-files-found: ignore
 
+    # Fail when the CSS of a block changes but its block.json version does not.
+    # WordPress uses that version as the ?ver= of the block stylesheets.
+    block-versions:
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v6
+              with:
+                  fetch-depth: 0
+
+            - name: Check block versions
+              env:
+                  BASE: origin/${{ github.base_ref }}
+              run: |
+                  failed=0
+                  blocks=$(git diff --name-only "$BASE...HEAD" -- 'src/Blocks/*.css' | cut -d/ -f3 | sort -u)
+                  for block in $blocks; do
+                      json="src/Blocks/$block/block.json"
+                      if git diff "$BASE...HEAD" -- "$json" | grep -q '^+.*"version"'; then
+                          echo "$block: CSS and version changed"
+                      else
+                          echo "::error file=$json::The CSS of the \"$block\" block changed, but its version did not. Change \"version\" in $json, so that browsers and CDNs load the new stylesheet."
+                          failed=1
+                      fi
+                  done
+                  exit $failed
+
     # Warn when the committed .po files no longer match the strings in the
     # source code.
     i18n:
